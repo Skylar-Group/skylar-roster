@@ -10,6 +10,129 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- HTML2Canvas CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 6mm;
+            }
+            html, body {
+                width: 100%;
+                height: 100%;
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header,
+            #adminHeroBanner,
+            #adminNavTabs,
+            #matrixActionButtons,
+            #matrixFilterBar,
+            #monthlySubmissionStatusBox,
+            .no-print {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #adminSection,
+            #adminTabMatrix {
+                margin: 0 !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #matrixPrintWrapper {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+            #matrixHeaderBar {
+                border-bottom: 1.5px solid #cbd5e1 !important;
+                padding-bottom: 4px !important;
+                margin-bottom: 4px !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+            }
+            #adminMatrixTitle {
+                font-size: 14px !important;
+                line-height: 1.2 !important;
+            }
+            #printModeSubtitle {
+                display: inline-block !important;
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                color: #334155 !important;
+                background: #f1f5f9 !important;
+                padding: 2px 8px !important;
+                border-radius: 4px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            #matrixWeekdayHeader {
+                display: grid !important;
+                grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+                gap: 3px !important;
+                margin-bottom: 3px !important;
+            }
+            #matrixWeekdayHeader > div {
+                padding: 2px 0 !important;
+                font-size: 9.5px !important;
+            }
+            #adminMatrixCalendarGrid {
+                display: grid !important;
+                grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+                gap: 3px !important;
+                width: 100% !important;
+            }
+            #adminMatrixCalendarGrid > div {
+                min-height: 0 !important;
+                padding: 3px 4px !important;
+                border-radius: 6px !important;
+                border-width: 1px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            #adminMatrixCalendarGrid .matrix-card-header {
+                padding-bottom: 1px !important;
+                margin-bottom: 2px !important;
+                font-size: 9px !important;
+            }
+            #adminMatrixCalendarGrid .matrix-card-time {
+                font-size: 8px !important;
+                margin-bottom: 2px !important;
+                line-height: 1.1 !important;
+            }
+            #adminMatrixCalendarGrid .matrix-slot-list {
+                gap: 1.5px !important;
+                margin-bottom: 0 !important;
+            }
+            #adminMatrixCalendarGrid .matrix-slot-item {
+                padding: 1px 2px !important;
+                font-size: 7.5px !important;
+                line-height: 1.15 !important;
+            }
+            #adminMatrixCalendarGrid .matrix-slot-item span {
+                font-size: 7.5px !important;
+                padding: 0 2px !important;
+            }
+            /* 根據列印選項過濾顯示內容 */
+            body.print-only-approved .shift-pending,
+            body.print-only-approved .shift-leave {
+                display: none !important;
+            }
+            body.print-only-pending .shift-approved,
+            body.print-only-pending .shift-special {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
 
@@ -36,7 +159,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:px-8">
 
         <!-- 1. LOGIN SCREEN -->
         <div id="loginSection" class="max-w-md mx-auto my-12 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
@@ -61,7 +184,13 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">密碼</label>
-                        <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm">
+                        <div class="relative">
+                            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-2.5 pr-11 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm">
+                            <button type="button" onclick="toggleLoginPassword()" title="顯示/隱藏密碼" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-indigo-600 transition">
+                                <i id="eyeIconShow" data-lucide="eye" class="w-4 h-4"></i>
+                                <i id="eyeIconHide" data-lucide="eye-off" class="w-4 h-4 hidden"></i>
+                            </button>
+                        </div>
                     </div>
                     <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg transition shadow hover:shadow-md text-sm">
                         安全登入
@@ -94,7 +223,7 @@
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <button onclick="changeMonth(-1)" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
-                    <span id="tutorMonthYearText" class="text-lg font-bold text-slate-800">2026年 10月</span>
+                    <span id="tutorMonthYearText" class="text-lg font-bold text-slate-800"></span>
                     <button onclick="changeMonth(1)" class="p-2 hover:bg-slate-100 rounded-lg text-slate-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
                 </div>
                 <div class="flex items-center space-x-4 text-xs font-medium">
@@ -114,13 +243,20 @@
 
         <!-- 3. ADMIN VIEW -->
         <div id="adminSection" class="hidden space-y-6">
-            <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div id="adminHeroBanner" class="bg-slate-900 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <span class="inline-block px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs font-semibold mb-2 border border-amber-500/30">管理員控制台</span>
                     <h2 class="text-2xl font-bold">排班審批、薪金試算與帳號管理</h2>
-                    <p class="text-slate-300 text-sm mt-1">審批完畢後，系統自動計算導師薪金預算並可將更表匯出至 WhatsApp。</p>
+                    <p class="text-slate-300 text-sm mt-1">審批完畢後，系統自動計算導師薪金預算並可將更表匯出至 WhatsApp 或下載本地備份。</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadLocalBackup()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
+                        <i data-lucide="download" class="w-4 h-4"></i><span>下載備份檔</span>
+                    </button>
+                    <button onclick="triggerRestoreBackup()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow border border-slate-600">
+                        <i data-lucide="upload" class="w-4 h-4"></i><span>還原備份</span>
+                    </button>
+                    <input type="file" id="restoreBackupInput" accept=".json" class="hidden" onchange="handleRestoreBackup(event)">
                     <button onclick="forceSyncToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
                         <i data-lucide="cloud-upload" class="w-4 h-4"></i><span>同步雲端</span>
                     </button>
@@ -134,7 +270,7 @@
             </div>
 
             <!-- Navigation Tabs -->
-            <div class="flex space-x-2 border-b border-slate-200 overflow-x-auto">
+            <div id="adminNavTabs" class="flex space-x-2 border-b border-slate-200 overflow-x-auto">
                 <button id="tabBtnMatrix" onclick="switchAdminTab('matrix')" class="px-5 py-2.5 font-medium text-sm border-b-2 border-indigo-600 text-indigo-600 flex items-center space-x-2 whitespace-nowrap">
                     <i data-lucide="layout-grid" class="w-4 h-4"></i><span>全月排班矩陣 (月曆視角)</span>
                 </button>
@@ -151,20 +287,34 @@
 
             <!-- TAB 1: MATRIX -->
             <div id="adminTabMatrix" class="space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
-                        <h3 id="adminMatrixTitle" class="text-xl font-black text-slate-800">2026年 10月 全月排班矩陣總覽</h3>
-                        <div class="flex flex-wrap items-center gap-2">
+                <div id="matrixPrintWrapper" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                    <div id="matrixHeaderBar" class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
+                        <div class="flex items-center space-x-3">
+                            <h3 id="adminMatrixTitle" class="text-xl font-black text-slate-800"></h3>
+                            <span id="printModeSubtitle" class="hidden"></span>
+                        </div>
+                        <div id="matrixActionButtons" class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center bg-slate-100 border border-slate-300 rounded-xl p-1 gap-1">
+                                <select id="printFilterSelect" class="bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="approved">列印已派更資料</option>
+                                    <option value="pending">列印未排更資料（待審報更）</option>
+                                    <option value="all">列印全部資料（已派更＋未排更）</option>
+                                </select>
+                                <button onclick="printMatrixCalendar()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition flex items-center space-x-1.5">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                    <span>一鍵列印月曆</span>
+                                </button>
+                            </div>
                             <button onclick="batchApproveAll()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">✓ 一鍵核准全部待審</button>
                             <button onclick="batchRejectAll()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-xl transition">一鍵拒絕全部待審</button>
                         </div>
                     </div>
 
-                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div id="matrixFilterBar" class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <div class="flex items-center space-x-3">
                             <span class="text-xs font-bold text-slate-500">切換月份：</span>
                             <button onclick="changeMonth(-1)" class="p-1.5 bg-white border rounded-lg"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                            <span id="matrixMonthText" class="text-xs font-bold text-indigo-600 bg-white border border-indigo-200 px-3 py-1.5 rounded-lg">2026年 10月</span>
+                            <span id="matrixMonthText" class="text-xs font-bold text-indigo-600 bg-white border border-indigo-200 px-3 py-1.5 rounded-lg"></span>
                             <button onclick="changeMonth(1)" class="p-1.5 bg-white border rounded-lg"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                         </div>
                         <div class="flex items-center space-x-2">
@@ -173,7 +323,23 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-600 uppercase mb-2">
+                    <!-- 本月已報更及未報更導師名單總覽 -->
+                    <div id="monthlySubmissionStatusBox" class="bg-slate-50/80 border border-slate-200 rounded-xl p-4 space-y-2.5 text-xs">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg flex items-center space-x-1">
+                                <span>✓ 已報更導師 (<span id="submittedCountSpan">0</span>)</span>
+                            </span>
+                            <div id="submittedTutorsList" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-2.5">
+                            <span class="font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-lg flex items-center space-x-1">
+                                <span>! 未報更導師 (<span id="unsubmittedCountSpan">0</span>)</span>
+                            </span>
+                            <div id="unsubmittedTutorsList" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <div id="matrixWeekdayHeader" class="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-600 uppercase mb-2">
                         <div class="py-2 bg-slate-100 rounded-lg">一</div><div class="py-2 bg-slate-100 rounded-lg">二</div>
                         <div class="py-2 bg-indigo-100 text-indigo-800 rounded-lg font-black">三</div><div class="py-2 bg-slate-100 rounded-lg">四</div>
                         <div class="py-2 bg-slate-100 rounded-lg">五</div><div class="py-2 bg-slate-100 rounded-lg text-indigo-600">六</div><div class="py-2 bg-slate-100 rounded-lg text-red-500">日</div>
@@ -184,17 +350,38 @@
 
             <!-- TAB 2: SALARY BUDGET TAB -->
             <div id="adminTabSalary" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b pb-4">
-                    <div>
-                        <h3 class="text-xl font-bold text-slate-800">全月導師薪金預算彙整表</h3>
-                        <p id="salaryMonthSubtitle" class="text-xs text-slate-500 mt-1">2026年 10月份 薪金總覽</p>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 px-6 py-3 rounded-2xl flex items-center space-x-4">
-                        <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow"><i data-lucide="coins" class="w-6 h-6"></i></div>
-                        <div>
-                            <p class="text-xs font-semibold text-emerald-700 uppercase">全月預計薪金總支出</p>
-                            <p id="totalMonthlySalaryBudget" class="text-2xl font-black text-emerald-800 font-mono">HK$ 0</p>
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b pb-4">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h3 class="text-xl font-bold text-slate-800">全月導師薪金預算彙整表</h3>
+                            <div class="flex items-center space-x-2 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                                <span class="text-xs font-bold text-slate-500">切換月份：</span>
+                                <button onclick="changeMonth(-1)" class="p-1 bg-white border rounded-lg hover:bg-slate-100"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                <span id="salaryMonthText" class="text-xs font-bold text-indigo-600 bg-white border border-indigo-200 px-3 py-1 rounded-lg"></span>
+                                <button onclick="changeMonth(1)" class="p-1 bg-white border rounded-lg hover:bg-slate-100"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                            </div>
                         </div>
+                        <p id="salaryMonthSubtitle" class="text-xs text-slate-500"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-slate-50 border border-slate-200 px-5 py-3 rounded-2xl flex items-center space-x-3">
+                            <div class="bg-slate-600 text-white p-2 rounded-xl shadow"><i data-lucide="calculator" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-slate-500 uppercase">全月預計薪金總支出</p>
+                                <p id="totalMonthlySalaryBudget" class="text-xl font-black text-slate-800 font-mono">HK$ 0</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 px-5 py-3 rounded-2xl flex items-center space-x-3">
+                            <div class="bg-emerald-600 text-white p-2 rounded-xl shadow"><i data-lucide="coins" class="w-5 h-5"></i></div>
+                            <div>
+                                <p class="text-[11px] font-semibold text-emerald-700 uppercase">全月確實支薪總支出</p>
+                                <p id="totalMonthlyActualSalary" class="text-xl font-black text-emerald-800 font-mono">HK$ 0</p>
+                            </div>
+                        </div>
+                        <button onclick="saveActualSalaries()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-3 rounded-xl shadow transition flex items-center space-x-1.5 text-xs">
+                            <i data-lucide="save" class="w-4 h-4"></i><span>儲存確實支薪紀錄</span>
+                        </button>
                     </div>
                 </div>
 
@@ -205,9 +392,12 @@
                                 <th class="p-3">導師姓名</th>
                                 <th class="p-3">標準時薪</th>
                                 <th class="p-3">特別更固定薪金</th>
-                                <th class="p-3 text-center">總工作時數</th>
-                                <th class="p-3 text-center">特別更次數</th>
-                                <th class="p-3 text-right">預計總薪金 (HKD)</th>
+                                <th class="p-3 text-center">預計總工時 / 特別更</th>
+                                <th class="p-3 text-right">預計總薪金</th>
+                                <th class="p-3 text-center bg-indigo-50/70 text-indigo-800 border-l">普通更確實時數 (小時)</th>
+                                <th class="p-3 text-right bg-indigo-50/40 text-indigo-700">普通更確實薪金</th>
+                                <th class="p-3 text-center bg-purple-50/70 text-purple-800 border-l">特別更確實薪金 (HKD)</th>
+                                <th class="p-3 text-right bg-emerald-50/80 text-emerald-800 border-l">每月確實支薪金額</th>
                             </tr>
                         </thead>
                         <tbody id="monthlySalaryTableBody" class="divide-y text-xs"></tbody>
@@ -221,7 +411,7 @@
                     <h3 class="text-base font-bold text-slate-800">開放/關閉日子與彈性時段管理</h3>
                     <div class="flex items-center space-x-3 bg-slate-50 p-2 rounded-xl border">
                         <button onclick="changeMonth(-1)" class="p-1.5 hover:bg-slate-200 rounded-lg"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                        <span id="adminDaysMonthText" class="text-sm font-bold text-slate-800">2026年 10月</span>
+                        <span id="adminDaysMonthText" class="text-sm font-bold text-slate-800"></span>
                         <button onclick="changeMonth(1)" class="p-1.5 hover:bg-slate-200 rounded-lg"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                     </div>
                 </div>
@@ -266,12 +456,12 @@
     </main>
 
     <!-- MODAL: ADMIN DISPATCH MATRIX -->
-    <div id="adminDispatchModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto">
+    <div id="adminDispatchModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto no-print">
         <div class="bg-white rounded-2xl max-w-5xl w-full p-6 shadow-2xl space-y-5 border max-h-[92vh] flex flex-col my-auto">
             <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
                 <div>
                     <h3 class="text-lg font-bold text-slate-800">單日派更與特別更管理</h3>
-                    <p id="dispatchModalDateTitle" class="text-xs text-indigo-600 font-bold mt-0.5">2026-10-02</p>
+                    <p id="dispatchModalDateTitle" class="text-xs text-indigo-600 font-bold mt-0.5"></p>
                 </div>
                 <div class="flex items-center space-x-4">
                     <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-800 flex items-center space-x-1.5">
@@ -310,12 +500,12 @@
     </div>
 
     <!-- MODAL: SLOT CHECKBOX -->
-    <div id="checkboxSlotModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="checkboxSlotModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
             <div class="flex justify-between items-center border-b pb-3">
                 <div>
                     <h3 class="text-lg font-bold text-slate-800">設定開放班次時段</h3>
-                    <p id="modalDateSubtitle" class="text-xs font-bold text-indigo-600 mt-0.5">2026-10-01 (國慶日)</p>
+                    <p id="modalDateSubtitle" class="text-xs font-bold text-indigo-600 mt-0.5"></p>
                 </div>
                 <button onclick="closeCheckboxSlotModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
@@ -328,7 +518,7 @@
     </div>
 
     <!-- MODAL: WHATSAPP IMAGE EXPORT -->
-    <div id="whatsappModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto">
+    <div id="whatsappModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto no-print">
         <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col my-auto">
             <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
                 <h3 class="text-lg font-bold text-slate-800">全月月曆視覺更表圖片匯出</h3>
@@ -342,7 +532,7 @@
             <div class="border rounded-2xl p-4 bg-slate-100 overflow-x-auto flex-grow">
                 <div id="visualCalendarExportCanvas" class="bg-white p-6 rounded-xl min-w-[760px] font-sans shadow-sm border">
                     <h2 class="text-xl font-black text-slate-800 text-center mb-1" id="visualExportTitle">Skylar Learning Center - 全月導師更表</h2>
-                    <p class="text-xs text-slate-500 text-center mb-4" id="visualExportSubtitle">2026年10月份官方核准時間表</p>
+                    <p class="text-xs text-slate-500 text-center mb-4" id="visualExportSubtitle"></p>
                     <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase mb-2">
                         <div class="py-1.5 bg-slate-100 rounded">一</div><div class="py-1.5 bg-slate-100 rounded">二</div><div class="py-1.5 bg-indigo-100 rounded">三</div>
                         <div class="py-1.5 bg-slate-100 rounded">四</div><div class="py-1.5 bg-slate-100 rounded">五</div><div class="py-1.5 bg-indigo-50 rounded">六</div><div class="py-1.5 bg-rose-50 rounded">日</div>
@@ -358,7 +548,7 @@
     </div>
 
     <!-- MODAL: ADD/EDIT TUTOR (ADMIN) -->
-    <div id="tutorModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="tutorModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <h3 id="tutorModalTitle" class="text-lg font-bold text-slate-800 border-b pb-3">新增導師帳號</h3>
             <form onsubmit="handleSaveTutor(event)" class="space-y-4">
@@ -389,7 +579,7 @@
     </div>
 
     <!-- MODAL: TUTOR CHANGE OWN PASSWORD -->
-    <div id="changeMyPasswordModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="changeMyPasswordModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <h3 class="text-lg font-bold text-slate-800 border-b pb-3">修改個人密碼</h3>
             <form onsubmit="handleTutorChangePassword(event)" class="space-y-4">
@@ -432,23 +622,246 @@
             '10:00-11:00', '11:00-12:00', '12:00-13:00', '13:00-14:00',
             '14:00-15:00', '15:00-16:00', '16:00-17:00', '15:00-20:00', '16:00-20:00'
         ];
-        const HK_HOLIDAYS_2026 = { "2026-10-01": "國慶日", "2026-10-18": "重陽節" };
 
+        // 內建 2026–2027 年完整香港官方公眾假期（並於啟動時自動串接政府 1823 公開假期數據）
+        let HK_HOLIDAYS = {
+            "2026-01-01": "元旦",
+            "2026-02-17": "農曆年初一",
+            "2026-02-18": "農曆年初二",
+            "2026-02-19": "農曆年初三",
+            "2026-04-03": "耶穌受難節",
+            "2026-04-04": "耶穌受難節翌日",
+            "2026-04-06": "清明節翌日",
+            "2026-04-07": "復活節星期一翌日",
+            "2026-05-01": "勞動節",
+            "2026-05-25": "佛誕翌日",
+            "2026-06-19": "端午節",
+            "2026-07-01": "香港特區成立紀念日",
+            "2026-09-26": "中秋節翌日",
+            "2026-10-01": "國慶日",
+            "2026-10-19": "重陽節翌日",
+            "2026-12-25": "聖誕節",
+            "2026-12-26": "聖誕節後第一個周日",
+            "2027-01-01": "元旦",
+            "2027-02-06": "農曆年初一",
+            "2027-02-08": "農曆年初三",
+            "2027-02-09": "農曆年初四",
+            "2027-03-26": "耶穌受難節",
+            "2027-03-27": "耶穌受難節翌日",
+            "2027-03-29": "復活節星期一",
+            "2027-04-05": "清明節",
+            "2027-05-01": "勞動節",
+            "2027-05-13": "佛誕",
+            "2027-06-09": "端午節",
+            "2027-07-01": "香港特區成立紀念日",
+            "2027-09-16": "中秋節翌日",
+            "2027-10-01": "國慶日",
+            "2027-10-08": "重陽節",
+            "2027-12-25": "聖誕節",
+            "2027-12-27": "聖誕節後第一個周日"
+        };
+
+        const TODAY = new Date();
         let users = DEFAULT_USERS;
         let currentUser = null;
-        let currentYear = 2026;
-        let currentMonth = 9;
+        let currentYear = TODAY.getFullYear();
+        let currentMonth = TODAY.getMonth();
         let targetSlotDate = null;
         let targetDispatchDate = null;
 
         let daysConfig = {};
         let customSlots = {};
         let submissions = {};
+        let actualSalaries = {};
+
+        function loadFromLocalStorage() {
+            try {
+                const localBackup = localStorage.getItem('skylar_system_full_backup');
+                if (localBackup) {
+                    const parsed = JSON.parse(localBackup);
+                    if (parsed.users) users = Object.assign({}, DEFAULT_USERS, parsed.users);
+                    if (parsed.submissions) submissions = parsed.submissions;
+                    if (parsed.daysConfig) daysConfig = parsed.daysConfig;
+                    if (parsed.customSlots) customSlots = parsed.customSlots;
+                    if (parsed.actualSalaries) actualSalaries = parsed.actualSalaries;
+                } else {
+                    const localActual = localStorage.getItem('skylar_actual_salaries');
+                    if (localActual) actualSalaries = JSON.parse(localActual);
+                }
+            } catch (e) {}
+        }
+
+        function saveToLocalStorage() {
+            try {
+                users["admin"] = DEFAULT_USERS["admin"];
+                const fullData = {
+                    savedAt: new Date().toISOString(),
+                    users: users,
+                    submissions: submissions,
+                    daysConfig: daysConfig,
+                    customSlots: customSlots,
+                    actualSalaries: actualSalaries
+                };
+                localStorage.setItem('skylar_system_full_backup', JSON.stringify(fullData));
+                localStorage.setItem('skylar_actual_salaries', JSON.stringify(actualSalaries));
+            } catch (e) {}
+        }
+
+        loadFromLocalStorage();
 
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
+            fetchHKHolidays();
             fetchCloudData();
         });
+
+        // --- 一鍵列印全月排班矩陣功能 ---
+        function printMatrixCalendar() {
+            const filterMode = document.getElementById('printFilterSelect').value;
+            const subtitleEl = document.getElementById('printModeSubtitle');
+
+            document.body.classList.remove('print-only-approved', 'print-only-pending');
+
+            if (filterMode === 'approved') {
+                document.body.classList.add('print-only-approved');
+                subtitleEl.innerText = '列印模式：已派更資料';
+            } else if (filterMode === 'pending') {
+                document.body.classList.add('print-only-pending');
+                subtitleEl.innerText = '列印模式：未排更資料（待審報更）';
+            } else {
+                subtitleEl.innerText = '列印模式：全部資料（已派更＋未排更）';
+            }
+
+            window.print();
+        }
+
+        window.addEventListener('afterprint', () => {
+            document.body.classList.remove('print-only-approved', 'print-only-pending');
+        });
+
+        // --- 網站直接下載本地備份 & 還原備份功能 ---
+        function downloadLocalBackup() {
+            users["admin"] = DEFAULT_USERS["admin"];
+            const backupPayload = {
+                backupVersion: "2.0",
+                exportedAt: new Date().toLocaleString('zh-HK'),
+                users: users,
+                submissions: submissions,
+                daysConfig: daysConfig,
+                customSlots: customSlots,
+                actualSalaries: actualSalaries
+            };
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            a.href = url;
+            a.download = `Skylar_Backup_${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerRestoreBackup() {
+            document.getElementById('restoreBackupInput').click();
+        }
+
+        function handleRestoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported || typeof imported !== 'object' || (!imported.users && !imported.submissions)) {
+                        alert('備份檔案格式不正確，請選擇有效的 Skylar_Backup .json 檔案！');
+                        return;
+                    }
+                    if (!confirm(`確定要還原「${file.name}」的備份資料嗎？\n（還原後將覆蓋目前網頁上的排班及設定資料）`)) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    if (imported.users) {
+                        users = Object.assign({}, DEFAULT_USERS, imported.users);
+                        users["admin"] = DEFAULT_USERS["admin"];
+                        Object.keys(users).forEach(k => { if (!users[k].status) users[k].status = 'active'; });
+                    }
+                    if (imported.submissions) submissions = imported.submissions;
+                    if (imported.daysConfig) daysConfig = imported.daysConfig;
+                    if (imported.customSlots) customSlots = imported.customSlots;
+                    if (imported.actualSalaries) actualSalaries = imported.actualSalaries;
+
+                    saveToLocalStorage();
+                    initTutorSelect();
+                    renderWeeklyMatrix();
+                    renderAdminDaysConfig();
+                    renderSalaryTab();
+                    renderTutorManagement();
+
+                    alert('備份檔案已成功還原！所有導師帳號、排班表及薪金紀錄已恢復。');
+                } catch (err) {
+                    alert('讀取備份檔案失敗，請確認檔案未損毀！');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function fetchHKHolidays() {
+            fetch('https://www.1823.gov.hk/common/ical/tc.json')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.vcalendar && data.vcalendar[0] && data.vcalendar[0].vevent) {
+                        data.vcalendar[0].vevent.forEach(ev => {
+                            if (ev.dtstart && ev.dtstart[0] && ev.summary) {
+                                const rawDate = ev.dtstart[0];
+                                if (rawDate.length === 8) {
+                                    const formatted = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
+                                    HK_HOLIDAYS[formatted] = ev.summary;
+                                }
+                            }
+                        });
+                        if (currentUser) {
+                            if (users[currentUser] && users[currentUser].role === 'admin') {
+                                renderWeeklyMatrix();
+                                renderAdminDaysConfig();
+                            } else {
+                                renderTutorCalendar();
+                            }
+                        }
+                    }
+                })
+                .catch(() => {});
+        }
+
+        function toggleLoginPassword() {
+            const passInput = document.getElementById('loginPassword');
+            const eyeShow = document.getElementById('eyeIconShow');
+            const eyeHide = document.getElementById('eyeIconHide');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeShow.classList.add('hidden');
+                eyeHide.classList.remove('hidden');
+            } else {
+                passInput.type = 'password';
+                eyeShow.classList.remove('hidden');
+                eyeHide.classList.add('hidden');
+            }
+        }
+
+        function formatTutorShortName(tKey) {
+            if (!users[tKey] || !users[tKey].name) return tKey;
+            const fullName = users[tKey].name.trim();
+            const parts = fullName.split(/\s+/);
+            if (parts.length <= 1) return fullName;
+            const firstName = parts[0];
+            const lastInitial = parts[parts.length - 1].charAt(0).toUpperCase();
+            return `${firstName}${lastInitial}`;
+        }
 
         function fetchCloudData() {
             fetch(`${GOOGLE_APP_SCRIPT_URL}?action=getData`)
@@ -459,20 +872,27 @@
                             let fetchedUsers = data.users;
                             if (fetchedUsers.users) fetchedUsers = fetchedUsers.users;
                             if (Object.keys(fetchedUsers).length > 0) {
-                                users = Object.assign({}, DEFAULT_USERS, fetchedUsers);
+                                users = Object.assign({}, users, fetchedUsers);
                             }
                         }
                         
                         if (data.submissions && Object.keys(data.submissions).length > 0) {
                             submissions = Object.assign({}, submissions, data.submissions);
                         }
-                        if (data.daysConfig) daysConfig = Object.assign({}, daysConfig, data.daysConfig);
-                        if (data.customSlots) customSlots = Object.assign({}, customSlots, data.customSlots);
+                        if (data.daysConfig && Object.keys(data.daysConfig).length > 0) {
+                            daysConfig = Object.assign({}, daysConfig, data.daysConfig);
+                        }
+                        if (data.customSlots && Object.keys(data.customSlots).length > 0) {
+                            customSlots = Object.assign({}, customSlots, data.customSlots);
+                        }
+                        if (data.actualSalaries && Object.keys(data.actualSalaries).length > 0) {
+                            actualSalaries = Object.assign({}, actualSalaries, data.actualSalaries);
+                        }
 
-                        // 補全 status 屬性
                         Object.keys(users).forEach(k => {
                             if (!users[k].status) users[k].status = 'active';
                         });
+                        saveToLocalStorage();
                     }
                     users["admin"] = DEFAULT_USERS["admin"];
                     checkLoginState();
@@ -485,18 +905,20 @@
 
         function forceSyncToCloud() {
             syncCloudData();
-            alert("已成功將所有資料強制同步至 Google Sheet 雲端！");
+            alert("已儲存至本地快取並嘗試同步至雲端！（建議同時按「下載備份檔」保存一份 .json 檔案至電腦）");
         }
 
         function syncCloudData() {
             users["admin"] = DEFAULT_USERS["admin"];
+            saveToLocalStorage();
             
             const payload = {
                 type: 'saveAll',
                 users: users,
                 submissions: submissions,
                 daysConfig: daysConfig,
-                customSlots: customSlots
+                customSlots: customSlots,
+                actualSalaries: actualSalaries
             };
 
             fetch(GOOGLE_APP_SCRIPT_URL, {
@@ -543,6 +965,10 @@
 
         function loginUser(username) {
             currentUser = username;
+            const now = new Date();
+            currentYear = now.getFullYear();
+            currentMonth = now.getMonth();
+
             const userData = users[username];
 
             document.getElementById('loginSection').classList.add('hidden');
@@ -567,7 +993,7 @@
         }
 
         function clearAllData() {
-            if (confirm("確定要清空所有排班資料嗎？")) {
+            if (confirm("確定要清空所有排班資料嗎？（建議先按「下載備份檔」備份）")) {
                 submissions = {};
                 syncCloudData();
                 renderWeeklyMatrix();
@@ -576,10 +1002,11 @@
         }
 
         function getDateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+        function getMonthKey(y, m) { return `${y}-${String(m + 1).padStart(2, '0')}`; }
         
         function isDayOpen(k) { 
             if (daysConfig.hasOwnProperty(k)) return daysConfig[k];
-            return !HK_HOLIDAYS_2026[k]; 
+            return true; 
         }
         
         function getDaySlots(k, dow) {
@@ -668,11 +1095,12 @@
                 const dow = new Date(currentYear, currentMonth, day).getDay();
                 const open = isDayOpen(dateKey);
                 const slots = getAllSlotsForDate(dateKey, dow);
-                const holidayName = HK_HOLIDAYS_2026[dateKey];
+                const holidayName = HK_HOLIDAYS[dateKey];
+                const isRedDay = Boolean(holidayName) || dow === 0;
 
                 const card = document.createElement('div');
-                card.className = `p-2.5 rounded-xl border flex flex-col justify-between min-h-[110px] ${!open ? 'bg-slate-100 text-slate-400' : 'bg-white shadow-sm'}`;
-                let html = `<div class="flex justify-between items-center"><span class="font-bold text-xs">${day}日</span>${holidayName ? `<span class="text-[9px] bg-rose-100 text-rose-700 px-1 rounded font-bold">${holidayName}</span>` : ''}</div>`;
+                card.className = `p-2.5 rounded-xl border flex flex-col justify-between min-h-[110px] ${!open ? 'bg-slate-100 text-slate-400' : (holidayName ? 'bg-rose-50/25 border-rose-200 shadow-sm' : 'bg-white shadow-sm')}`;
+                let html = `<div class="flex justify-between items-center gap-1"><span class="font-bold text-xs ${isRedDay ? 'text-red-600' : ''}">${day}日</span>${holidayName ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold leading-tight">${holidayName}</span>` : ''}</div>`;
                 if (!open) {
                     html += `<div class="text-[11px] text-slate-400 py-2">休館</div>`;
                 } else {
@@ -687,8 +1115,8 @@
                             if (sKey.startsWith('SPECIAL:')) {
                                 const sp = parseSpecialShiftKey(sKey);
                                 const headerText = sp.note ? `特別更：${sp.note}` : '特別更：';
-                                const tutorFirstName = users[currentUser].name.split(' ')[0];
-                                html += `<div class="p-1.5 rounded-lg text-[10px] bg-purple-50 border border-purple-200 text-purple-900 font-bold"><div class="text-purple-700 mb-0.5">${headerText}</div><div>✨ ${tutorFirstName} ${sp.time}</div></div>`;
+                                const tutorShortName = formatTutorShortName(currentUser);
+                                html += `<div class="p-1.5 rounded-lg text-[10px] bg-purple-50 border border-purple-200 text-purple-900 font-bold"><div class="text-purple-700 mb-0.5">${headerText}</div><div>✨ ${tutorShortName} ${sp.time}</div></div>`;
                             }
                         });
                     }
@@ -726,7 +1154,7 @@
             }
         }
 
-        function saveTutorAvailability() { syncCloudData(); alert('報更成功儲存並同步至雲端！'); }
+        function saveTutorAvailability() { syncCloudData(); alert('報更成功儲存！'); }
         function notifyAdminViaWA() {
             saveTutorAvailability();
             window.open(`https://api.whatsapp.com/send?phone=85270712040&text=${encodeURIComponent('【Skylar 導師報更通知】已完成報更，請 Admin 審批。')}`, '_blank');
@@ -796,11 +1224,54 @@
             }
         }
 
+        function renderMonthlySubmissionStatus() {
+            const activeTutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor' && users[u].status !== 'disabled');
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            const submittedList = [];
+            const unsubmittedList = [];
+
+            activeTutorKeys.forEach(tKey => {
+                let hasSubmitted = false;
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dateKey = getDateKey(currentYear, currentMonth, day);
+                    if (submissions[dateKey] && submissions[dateKey][tKey]) {
+                        const slots = Object.keys(submissions[dateKey][tKey]);
+                        if (slots.some(s => ['pending', 'approved', 'leave_pending'].includes(submissions[dateKey][tKey][s]))) {
+                            hasSubmitted = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasSubmitted) {
+                    submittedList.push(users[tKey].name);
+                } else {
+                    unsubmittedList.push(users[tKey].name);
+                }
+            });
+
+            document.getElementById('submittedCountSpan').innerText = submittedList.length;
+            document.getElementById('unsubmittedCountSpan').innerText = unsubmittedList.length;
+
+            const subContainer = document.getElementById('submittedTutorsList');
+            const unsubContainer = document.getElementById('unsubmittedTutorsList');
+
+            subContainer.innerHTML = submittedList.length > 0
+                ? submittedList.map(name => `<span class="bg-white border border-emerald-200 text-emerald-800 px-2.5 py-0.5 rounded-full font-semibold">${name}</span>`).join('')
+                : `<span class="text-slate-400 italic py-0.5">暫無已報更導師</span>`;
+
+            unsubContainer.innerHTML = unsubmittedList.length > 0
+                ? unsubmittedList.map(name => `<span class="bg-white border border-rose-200 text-rose-700 px-2.5 py-0.5 rounded-full font-semibold">${name}</span>`).join('')
+                : `<span class="text-emerald-600 font-semibold py-0.5">全部導師已完成報更！</span>`;
+        }
+
         function renderWeeklyMatrix() {
             const titleEl = document.getElementById('adminMatrixTitle');
             const monthTextEl = document.getElementById('matrixMonthText');
             if (titleEl) titleEl.innerText = `${currentYear}年 ${currentMonth + 1}月 全月排班矩陣總覽`;
             if (monthTextEl) monthTextEl.innerText = `${currentYear}年 ${currentMonth + 1}月`;
+
+            renderMonthlySubmissionStatus();
             
             const grid = document.getElementById('adminMatrixCalendarGrid');
             if (!grid) return;
@@ -814,29 +1285,40 @@
                 const dow = new Date(currentYear, currentMonth, day).getDay();
                 const open = isDayOpen(dateKey);
                 const slots = getAllSlotsForDate(dateKey, dow);
-                const holidayName = HK_HOLIDAYS_2026[dateKey];
+                const holidayName = HK_HOLIDAYS[dateKey];
+                const isRedDay = Boolean(holidayName) || dow === 0;
 
                 const card = document.createElement('div');
-                card.className = `p-3 rounded-2xl border flex flex-col justify-between min-h-[140px] ${!open ? 'bg-rose-50/40' : 'bg-white'}`;
-                let html = `<div class="flex justify-between items-center border-b pb-1 mb-2"><div class="flex items-center space-x-1.5"><span class="text-xs font-bold">${day}日</span>${holidayName ? `<span class="text-[9px] bg-rose-100 text-rose-700 px-1 rounded font-bold">${holidayName}</span>` : ''}</div><span class="text-[10px] px-2 py-0.5 rounded font-bold ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${open ? '開放' : '休館'}</span></div>`;
+                card.className = `p-3 rounded-2xl border flex flex-col justify-between min-h-[140px] ${!open ? 'bg-rose-50/40' : (holidayName ? 'bg-rose-50/20 border-rose-200' : 'bg-white')}`;
+                let html = `<div class="matrix-card-header flex justify-between items-center border-b pb-1 mb-2 gap-1"><div class="flex items-center space-x-1 flex-wrap"><span class="text-xs font-bold ${isRedDay ? 'text-red-600' : ''}">${day}日</span>${holidayName ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold leading-tight">${holidayName}</span>` : ''}</div><span class="text-[10px] px-2 py-0.5 rounded font-bold flex-shrink-0 ${open ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${open ? '開放' : '休館'}</span></div>`;
                 if (open) {
-                    html += `<div class="text-[10px] text-indigo-600 font-bold mb-1">時間: ${getFormattedSlotRange(slots)}</div>`;
-                    html += `<div class="space-y-1.5 mb-2">`;
+                    html += `<div class="matrix-card-time text-[10px] text-indigo-600 font-bold mb-1">時間: ${getFormattedSlotRange(slots)}</div>`;
+                    html += `<div class="matrix-slot-list flex flex-col space-y-1.5 mb-2">`;
                     slots.forEach(slot => {
                         let tList = [];
+                        let hasApproved = false;
+                        let hasPending = false;
                         if (submissions[dateKey]) {
                             Object.keys(submissions[dateKey]).forEach(tKey => {
                                 const st = submissions[dateKey][tKey][slot];
                                 if (st) {
-                                    const name = users[tKey] ? users[tKey].name.split(' ')[0] : tKey;
-                                    if (st === 'approved') tList.push(`<span class="bg-emerald-100 text-emerald-800 px-1 rounded text-[9px] font-bold">${name}✓</span>`);
-                                    else if (st === 'pending') tList.push(`<span class="bg-amber-100 text-amber-800 px-1 rounded text-[9px] font-bold">${name}(待)</span>`);
-                                    else if (st === 'leave_pending') tList.push(`<span class="bg-rose-100 text-rose-800 px-1 rounded text-[9px] font-bold">${name}(請假審)</span>`);
+                                    const name = formatTutorShortName(tKey);
+                                    if (st === 'approved') {
+                                        hasApproved = true;
+                                        tList.push(`<span class="shift-approved bg-emerald-100 text-emerald-800 px-1 rounded text-[9px] font-bold">${name}✓</span>`);
+                                    } else if (st === 'pending') {
+                                        hasPending = true;
+                                        tList.push(`<span class="shift-pending bg-amber-100 text-amber-800 px-1 rounded text-[9px] font-bold">${name}(待)</span>`);
+                                    } else if (st === 'leave_pending') {
+                                        hasPending = true;
+                                        tList.push(`<span class="shift-leave bg-rose-100 text-rose-800 px-1 rounded text-[9px] font-bold">${name}(請假審)</span>`);
+                                    }
                                 }
                             });
                         }
                         if (tList.length > 0) {
-                            html += `<div class="bg-slate-50 p-1 rounded border text-[10px]"><span class="font-bold">${slot}:</span> ${tList.join(' ')}</div>`;
+                            const statusClasses = `${hasApproved ? 'shift-approved' : ''} ${hasPending ? 'shift-pending' : ''}`.trim();
+                            html += `<div class="matrix-slot-item ${statusClasses} bg-slate-50 p-1 rounded border text-[10px]"><span class="font-bold">${slot}:</span> ${tList.join(' ')}</div>`;
                         }
                     });
                     
@@ -845,18 +1327,18 @@
                         Object.keys(submissions[dateKey]).forEach(tKey => {
                             Object.keys(submissions[dateKey][tKey]).forEach(sKey => {
                                 if (sKey.startsWith('SPECIAL:')) {
-                                    const name = users[tKey] ? users[tKey].name.split(' ')[0] : tKey;
+                                    const name = formatTutorShortName(tKey);
                                     const sp = parseSpecialShiftKey(sKey);
                                     const headerText = sp.note ? `特別更：${sp.note}` : '特別更：';
-                                    specialList.push(`<div class="bg-purple-50 p-1.5 rounded-lg border border-purple-200 text-[10px] font-bold text-purple-900"><div class="text-purple-700">${headerText}</div><div>${name} ${sp.time}</div></div>`);
+                                    specialList.push(`<div class="matrix-slot-item shift-special shift-approved bg-purple-50 p-1.5 rounded-lg border border-purple-200 text-[10px] font-bold text-purple-900"><div class="text-purple-700">${headerText}</div><div>${name} ${sp.time}</div></div>`);
                                 }
                             });
                         });
                     }
                     if (specialList.length > 0) {
-                        html += `<div class="space-y-1">${specialList.join('')}</div>`;
+                        html += `<div class="space-y-1 shift-special shift-approved">${specialList.join('')}</div>`;
                     }
-                    html += `</div><button onclick="openDispatchModal('${dateKey}')" class="w-full text-[10px] bg-indigo-50 border border-indigo-200 py-1 rounded text-indigo-700 font-bold">+ 派更 / 特別更</button>`;
+                    html += `</div><button onclick="openDispatchModal('${dateKey}')" class="no-print w-full text-[10px] bg-indigo-50 border border-indigo-200 py-1 rounded text-indigo-700 font-bold">+ 派更 / 特別更</button>`;
                 }
                 card.innerHTML = html;
                 grid.appendChild(card);
@@ -864,13 +1346,18 @@
             lucide.createIcons();
         }
 
-        // --- SALARY BUDGET CALCULATION TAB ---
+        // --- SALARY BUDGET & ACTUAL PAYROLL TAB ---
         function renderSalaryTab() {
-            document.getElementById('salaryMonthSubtitle').innerText = `${currentYear}年 ${currentMonth + 1}月份 薪金總覽與估算`;
+            const monthKey = getMonthKey(currentYear, currentMonth);
+            const salaryMonthTextEl = document.getElementById('salaryMonthText');
+            if (salaryMonthTextEl) salaryMonthTextEl.innerText = `${currentYear}年 ${currentMonth + 1}月`;
+            document.getElementById('salaryMonthSubtitle').innerText = `${currentYear}年 ${currentMonth + 1}月份 排班預算估算與確實支薪結算`;
+            
             const tbody = document.getElementById('monthlySalaryTableBody');
             tbody.innerHTML = '';
 
-            let grandTotalSalary = 0;
+            let grandTotalBudgetSalary = 0;
+            let grandTotalActualSalary = 0;
             const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
 
             tutorKeys.forEach(tKey => {
@@ -897,30 +1384,96 @@
                     }
                 }
 
-                const normalSalary = totalHours * hRate;
-                const specialSalary = specialCount * spRate;
-                const tutorTotalSalary = normalSalary + specialSalary;
-                grandTotalSalary += tutorTotalSalary;
+                const budgetNormalSalary = totalHours * hRate;
+                const budgetSpecialSalary = specialCount * spRate;
+                const tutorBudgetSalary = budgetNormalSalary + budgetSpecialSalary;
+                grandTotalBudgetSalary += tutorBudgetSalary;
+
+                const record = (actualSalaries[monthKey] && actualSalaries[monthKey][tKey]) || {};
+                const actualNormalHours = record.normalHours !== undefined && record.normalHours !== '' ? parseFloat(record.normalHours) : '';
+                const actualSpecialPay = record.specialSalary !== undefined && record.specialSalary !== '' ? parseFloat(record.specialSalary) : '';
+
+                const calcNormalPay = (actualNormalHours !== '' && !isNaN(actualNormalHours)) ? actualNormalHours * hRate : 0;
+                const calcSpecialPay = (actualSpecialPay !== '' && !isNaN(actualSpecialPay)) ? actualSpecialPay : 0;
+                const tutorActualTotal = calcNormalPay + calcSpecialPay;
+                grandTotalActualSalary += tutorActualTotal;
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${u.status === 'disabled' ? 'opacity-50 bg-slate-100' : ''}">
-                        <td class="p-3 font-bold text-slate-800">${u.name} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</td>
-                        <td class="p-3 font-mono text-indigo-700 font-semibold">HK$ ${hRate}/小時</td>
-                        <td class="p-3 font-mono text-purple-700 font-semibold">HK$ ${spRate}/次</td>
-                        <td class="p-3 text-center font-mono font-bold">${totalHours} 小時</td>
-                        <td class="p-3 text-center font-mono font-bold text-purple-800">${specialCount} 次</td>
-                        <td class="p-3 text-right font-mono font-black text-emerald-700 text-sm">HK$ ${tutorTotalSalary.toLocaleString()}</td>
+                        <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${u.name} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</td>
+                        <td class="p-3 font-mono text-indigo-700 font-semibold whitespace-nowrap">HK$ ${hRate}/hr</td>
+                        <td class="p-3 font-mono text-purple-700 font-semibold whitespace-nowrap">HK$ ${spRate}/次</td>
+                        <td class="p-3 text-center font-mono text-slate-600 whitespace-nowrap">${totalHours} hr / ${specialCount} 次</td>
+                        <td class="p-3 text-right font-mono font-bold text-slate-700 whitespace-nowrap">HK$ ${tutorBudgetSalary.toLocaleString()}</td>
+                        <td class="p-2 text-center bg-indigo-50/40 border-l">
+                            <input type="number" step="0.5" min="0" placeholder="0"
+                                value="${actualNormalHours}"
+                                oninput="updateActualSalaryField('${tKey}', 'normalHours', this.value)"
+                                class="w-20 px-2 py-1 text-center font-mono font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        </td>
+                        <td id="actualNormalPay_${tKey}" class="p-3 text-right font-mono font-semibold text-indigo-700 bg-indigo-50/20 whitespace-nowrap">
+                            HK$ ${calcNormalPay.toLocaleString()}
+                        </td>
+                        <td class="p-2 text-center bg-purple-50/40 border-l">
+                            <input type="number" step="1" min="0" placeholder="0"
+                                value="${actualSpecialPay}"
+                                oninput="updateActualSalaryField('${tKey}', 'specialSalary', this.value)"
+                                class="w-24 px-2 py-1 text-center font-mono font-bold text-purple-900 bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </td>
+                        <td id="actualTotalPay_${tKey}" class="p-3 text-right font-mono font-black text-emerald-700 text-sm bg-emerald-50/40 border-l whitespace-nowrap">
+                            HK$ ${tutorActualTotal.toLocaleString()}
+                        </td>
                     </tr>
                 `;
             });
 
-            document.getElementById('totalMonthlySalaryBudget').innerText = `HK$ ${grandTotalSalary.toLocaleString()}`;
+            document.getElementById('totalMonthlySalaryBudget').innerText = `HK$ ${grandTotalBudgetSalary.toLocaleString()}`;
+            document.getElementById('totalMonthlyActualSalary').innerText = `HK$ ${grandTotalActualSalary.toLocaleString()}`;
+            lucide.createIcons();
+        }
+
+        function updateActualSalaryField(tKey, field, rawVal) {
+            const monthKey = getMonthKey(currentYear, currentMonth);
+            if (!actualSalaries[monthKey]) actualSalaries[monthKey] = {};
+            if (!actualSalaries[monthKey][tKey]) actualSalaries[monthKey][tKey] = { normalHours: '', specialSalary: '' };
+
+            actualSalaries[monthKey][tKey][field] = rawVal === '' ? '' : parseFloat(rawVal);
+
+            let grandTotalActual = 0;
+            const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
+
+            tutorKeys.forEach(k => {
+                const hRate = users[k].hourlyRate || 65;
+                const rec = (actualSalaries[monthKey] && actualSalaries[monthKey][k]) || {};
+                const hrs = (rec.normalHours !== '' && rec.normalHours !== undefined && !isNaN(rec.normalHours)) ? parseFloat(rec.normalHours) : 0;
+                const spPay = (rec.specialSalary !== '' && rec.specialSalary !== undefined && !isNaN(rec.specialSalary)) ? parseFloat(rec.specialSalary) : 0;
+
+                const normalPay = hrs * hRate;
+                const rowTotal = normalPay + spPay;
+                grandTotalActual += rowTotal;
+
+                if (k === tKey) {
+                    const normalCell = document.getElementById(`actualNormalPay_${k}`);
+                    const totalCell = document.getElementById(`actualTotalPay_${k}`);
+                    if (normalCell) normalCell.innerText = `HK$ ${normalPay.toLocaleString()}`;
+                    if (totalCell) totalCell.innerText = `HK$ ${rowTotal.toLocaleString()}`;
+                }
+            });
+
+            document.getElementById('totalMonthlyActualSalary').innerText = `HK$ ${grandTotalActual.toLocaleString()}`;
+            saveToLocalStorage();
+        }
+
+        function saveActualSalaries() {
+            syncCloudData();
+            alert(`${currentYear}年 ${currentMonth + 1}月 確實上班時數及支薪紀錄已儲存！`);
         }
 
         // --- DISPATCH MODAL ---
         function openDispatchModal(dateKey) {
             targetDispatchDate = dateKey;
-            document.getElementById('dispatchModalDateTitle').innerText = dateKey;
+            const holidayName = HK_HOLIDAYS[dateKey];
+            document.getElementById('dispatchModalDateTitle').innerText = holidayName ? `${dateKey} (${holidayName})` : dateKey;
             const dow = new Date(dateKey).getDay();
             const slots = getAllSlotsForDate(dateKey, dow);
             const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor' && users[u].status !== 'disabled');
@@ -1113,6 +1666,13 @@
         function closeWhatsAppModal() { document.getElementById('whatsappModal').classList.add('hidden'); }
 
         function renderVisualCalendarExport() {
+            const recipient = document.getElementById('waRecipientSelect').value;
+            const subtitleEl = document.getElementById('visualExportSubtitle');
+            if (subtitleEl) {
+                const targetLabel = recipient === 'ALL_GROUP' ? '官方核准總更表' : `${users[recipient]?.name || ''} 個人核准時間表`;
+                subtitleEl.innerText = `${currentYear}年${currentMonth + 1}月份 ${targetLabel}`;
+            }
+
             const grid = document.getElementById('visualExportGrid');
             if (!grid) return;
             grid.innerHTML = '';
@@ -1122,23 +1682,31 @@
             for (let i = 0; i < blankCount; i++) grid.appendChild(document.createElement('div'));
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateKey = getDateKey(currentYear, currentMonth, day);
+                const dow = new Date(currentYear, currentMonth, day).getDay();
                 const open = isDayOpen(dateKey);
+                const holidayName = HK_HOLIDAYS[dateKey];
+                const isRedDay = Boolean(holidayName) || dow === 0;
+
                 const card = document.createElement('div');
-                card.className = `p-2 rounded-xl border min-h-[90px] ${!open ? 'bg-rose-50' : 'bg-white'}`;
-                let html = `<div class="font-bold text-xs border-b pb-1 mb-1">${day}日</div>`;
+                card.className = `p-2 rounded-xl border min-h-[90px] ${!open ? 'bg-rose-50' : (holidayName ? 'bg-rose-50/30 border-rose-200' : 'bg-white')}`;
+                let html = `<div class="flex justify-between items-center font-bold text-xs border-b pb-1 mb-1 gap-1"><span class="${isRedDay ? 'text-red-600' : ''}">${day}日</span>${holidayName ? `<span class="text-[8px] bg-red-100 text-red-700 px-1 rounded font-bold leading-tight">${holidayName}</span>` : ''}</div>`;
                 if (open) {
                     let list = [];
-                    Object.keys(users).filter(u => users[u].role === 'tutor' && users[u].status !== 'disabled').forEach(tKey => {
+                    const targetKeys = recipient === 'ALL_GROUP'
+                        ? Object.keys(users).filter(u => users[u].role === 'tutor' && users[u].status !== 'disabled')
+                        : [recipient];
+
+                    targetKeys.forEach(tKey => {
                         if (submissions[dateKey] && submissions[dateKey][tKey]) {
                             Object.keys(submissions[dateKey][tKey]).forEach(s => {
                                 if (submissions[dateKey][tKey][s] === 'approved') {
-                                    const tutorName = users[tKey].name.split(' ')[0];
+                                    const tutorName = formatTutorShortName(tKey);
                                     if (s.startsWith('SPECIAL:')) {
                                         const sp = parseSpecialShiftKey(s);
                                         const noteStr = sp.note ? `(${sp.note})` : '(特)';
                                         list.push(`${tutorName}${noteStr}`);
                                     } else {
-                                        list.push(tutorName);
+                                        list.push(recipient === 'ALL_GROUP' ? tutorName : `${tutorName} (${s})`);
                                     }
                                 }
                             });
@@ -1156,7 +1724,7 @@
         function downloadCalendarImage() {
             html2canvas(document.getElementById('visualCalendarExportCanvas'), { scale: 2 }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = `Skylar_Roster.png`;
+                link.download = `Skylar_Roster_${currentYear}_${currentMonth + 1}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             });
@@ -1183,14 +1751,15 @@
                 const dow = new Date(currentYear, currentMonth, day).getDay();
                 const slots = getDaySlots(dateKey, dow);
                 const rangeText = getFormattedSlotRange(slots);
-                const holidayName = HK_HOLIDAYS_2026[dateKey];
+                const holidayName = HK_HOLIDAYS[dateKey];
+                const isRedDay = Boolean(holidayName) || dow === 0;
 
                 const card = document.createElement('div');
-                card.className = `p-3 rounded-xl border flex flex-col justify-between min-h-[110px] ${open ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}`;
+                card.className = `p-3 rounded-xl border flex flex-col justify-between min-h-[110px] ${open ? (holidayName ? 'bg-rose-50/30 border-rose-300' : 'bg-emerald-50/40 border-emerald-200') : 'bg-rose-50/60 border-rose-200'}`;
                 card.innerHTML = `
-                    <div class="flex justify-between items-center">
-                        <div class="flex items-center space-x-1.5"><span class="text-xs font-bold">${day}日</span>${holidayName ? `<span class="text-[9px] bg-rose-100 text-rose-700 px-1 rounded font-bold">${holidayName}</span>` : ''}</div>
-                        <button onclick="toggleDay('${dateKey}', ${open})" class="text-[10px] px-2 py-0.5 rounded font-bold ${open ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${open ? '開放' : '休館'}</button>
+                    <div class="flex justify-between items-center gap-1">
+                        <div class="flex items-center space-x-1 flex-wrap"><span class="text-xs font-bold ${isRedDay ? 'text-red-600' : ''}">${day}日</span>${holidayName ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold leading-tight">${holidayName}</span>` : ''}</div>
+                        <button onclick="toggleDay('${dateKey}', ${open})" class="text-[10px] px-2 py-0.5 rounded font-bold flex-shrink-0 ${open ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${open ? '開放' : '休館'}</button>
                     </div>
                     ${open ? `<div class="text-[10px] text-indigo-700 font-bold my-1">時間: ${rangeText}</div>` : ''}
                     <button onclick="openCheckboxSlotModal('${dateKey}')" class="text-[10px] bg-white border py-1 rounded font-bold text-indigo-700">+ 設定時段</button>
@@ -1217,7 +1786,7 @@
             const container = document.getElementById('slotCheckboxesContainer');
             const dow = new Date(dateKey).getDay();
             const currentDaySlots = getDaySlots(dateKey, dow);
-            const holidayName = HK_HOLIDAYS_2026[dateKey];
+            const holidayName = HK_HOLIDAYS[dateKey];
 
             document.getElementById('modalDateSubtitle').innerText = `${dateKey} ${holidayName ? `(公眾假期: ${holidayName})` : ''}`;
 
@@ -1337,7 +1906,7 @@
             closeTutorModal();
             renderTutorManagement();
             initTutorSelect();
-            alert("導師資料及薪金結構已成功儲存並同步至 Google Sheet！");
+            alert("導師資料及薪金結構已成功儲存！");
         }
 
         function toggleTutorStatus(u) {
