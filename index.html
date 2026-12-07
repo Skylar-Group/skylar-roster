@@ -470,28 +470,70 @@
             </div>
 
             <!-- TAB 4: TUTORS -->
-            <div id="adminTabTutors" class="hidden bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
-                <div class="flex justify-between items-center border-b pb-4">
-                    <h3 class="text-base font-bold text-slate-800">導師帳號及薪金結構管理</h3>
-                    <button onclick="openAddTutorModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg text-sm shadow">新增導師帳號</button>
+            <div id="adminTabTutors" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
+                        <h3 class="text-base font-bold text-slate-800">導師帳號及薪金結構管理</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="scrollToSalaryAdjustmentHistory()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium px-3.5 py-2 rounded-lg text-sm flex items-center space-x-1.5">
+                                <i data-lucide="search" class="w-4 h-4"></i><span>查詢調薪紀錄</span>
+                            </button>
+                            <button onclick="openSalaryAdjustmentModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm shadow flex items-center space-x-1.5">
+                                <i data-lucide="trending-up" class="w-4 h-4"></i><span>輸入薪金調整</span>
+                            </button>
+                            <button onclick="openAddTutorModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg text-sm shadow">新增導師帳號</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold border-b">
+                                <tr>
+                                    <th class="p-3">導師姓名</th>
+                                    <th class="p-3">登入帳號</th>
+                                    <th class="p-3">專科 / 科目</th>
+                                    <th class="p-3">WhatsApp 電話</th>
+                                    <th class="p-3">標準時薪 (HKD)</th>
+                                    <th class="p-3">特別更薪金 (HKD)</th>
+                                    <th class="p-3">帳號狀態</th>
+                                    <th class="p-3">密碼</th>
+                                    <th class="p-3 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tutorManagementTable" class="divide-y"></tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-slate-600">
-                        <thead class="bg-slate-50 text-slate-700 font-semibold border-b">
-                            <tr>
-                                <th class="p-3">導師姓名</th>
-                                <th class="p-3">登入帳號</th>
-                                <th class="p-3">專科 / 科目</th>
-                                <th class="p-3">WhatsApp 電話</th>
-                                <th class="p-3">標準時薪 (HKD)</th>
-                                <th class="p-3">特別更薪金 (HKD)</th>
-                                <th class="p-3">帳號狀態</th>
-                                <th class="p-3">密碼</th>
-                                <th class="p-3 text-right">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tutorManagementTable" class="divide-y"></tbody>
-                    </table>
+
+                <!-- SALARY ADJUSTMENT HISTORY -->
+                <div id="salaryAdjustmentHistorySection" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b pb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">導師薪金調整紀錄</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">記錄每位導師歷次標準時薪及特別更薪金調整日期、前後金額與原因，並同步至雲端與本地備份。</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-semibold text-slate-500">篩選導師：</span>
+                            <select id="salaryAdjustmentFilterSelect" onchange="renderSalaryAdjustmentHistory()" class="border bg-white rounded-lg text-xs px-3 py-1.5 font-medium text-slate-700">
+                                <option value="ALL">全部導師</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="bg-slate-50 text-slate-700 font-semibold border-b text-xs uppercase">
+                                <tr>
+                                    <th class="p-3">生效日期</th>
+                                    <th class="p-3">導師姓名</th>
+                                    <th class="p-3">標準時薪調整</th>
+                                    <th class="p-3">特別更薪金調整</th>
+                                    <th class="p-3">調整原因 / 備註</th>
+                                    <th class="p-3">狀態 / 記錄時間</th>
+                                    <th class="p-3 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salaryAdjustmentHistoryTable" class="divide-y text-xs"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -585,6 +627,80 @@
             <div class="flex justify-end space-x-3 pt-3 border-t flex-shrink-0">
                 <button onclick="downloadCalendarImage()" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold shadow">下載圖片 (PNG)</button>
                 <button onclick="shareCalendarToWhatsApp()" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-semibold shadow">發送 WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TUTOR SALARY ADJUSTMENT (ADMIN) -->
+    <div id="salaryAdjustmentModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+            <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800">輸入及記錄導師薪金調整</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">儲存後會自動保留調薪前後記錄，並可同步更新導師目前薪金。</p>
+                </div>
+                <button onclick="closeSalaryAdjustmentModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form onsubmit="handleSaveSalaryAdjustment(event)" class="space-y-4 flex-shrink-0">
+                <input type="hidden" id="editAdjustmentId" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-700">選擇導師</label>
+                        <select id="adjTutorSelect" onchange="onAdjustmentTutorChange()" required class="w-full p-2.5 border rounded-lg text-sm bg-white font-semibold"></select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-700">調整生效日期</label>
+                            <div class="flex items-center space-x-1.5">
+                                <button type="button" onclick="setAdjustmentQuickDate('monthStart')" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">本月1日</button>
+                                <button type="button" onclick="setAdjustmentQuickDate('today')" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold">今日</button>
+                            </div>
+                        </div>
+                        <input type="date" id="adjEffectiveDate" required class="w-full p-2.5 border rounded-lg text-sm font-mono">
+                    </div>
+                </div>
+
+                <div id="adjCurrentRateBanner" class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-600">調整前基準薪金：</span>
+                    <div class="flex items-center space-x-4 font-mono font-bold">
+                        <span class="text-indigo-700">標準時薪：<span id="adjCurrentHourlyLabel">HK$ 0</span>/hr</span>
+                        <span class="text-purple-700">特別更薪金：<span id="adjCurrentSpecialLabel">HK$ 0</span>/次</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-indigo-700">調整後標準時薪 (HKD/hr)</label>
+                        <input type="number" id="adjNewHourlyRate" step="0.5" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2.5 border rounded-lg text-sm font-mono font-bold text-indigo-900">
+                        <p id="adjHourlyDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-purple-700">調整後特別更薪金 (HKD/次)</label>
+                        <input type="number" id="adjNewSpecialRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2.5 border rounded-lg text-sm font-mono font-bold text-purple-900">
+                        <p id="adjSpecialDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold mb-1 text-slate-700">調整原因 / 備註</label>
+                    <input type="text" id="adjReason" required placeholder="例如：試用期滿加薪、年度表現調整、特別更津貼上調" class="w-full p-2.5 border rounded-lg text-sm">
+                </div>
+
+                <label class="flex items-center space-x-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 cursor-pointer text-xs text-emerald-900 font-semibold">
+                    <input type="checkbox" id="adjApplyToCurrent" checked class="rounded text-emerald-600">
+                    <span>同時更新導師帳號顯示之目前薪金（全月薪金表將自動依「調整生效日期」起套用新薪金）</span>
+                </label>
+
+                <div class="flex justify-end space-x-3 pt-1">
+                    <button type="button" onclick="closeSalaryAdjustmentModal()" class="px-4 py-2 border rounded-lg text-sm">取消</button>
+                    <button type="submit" id="adjSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow">儲存薪金調整紀錄</button>
+                </div>
+            </form>
+
+            <div class="border-t pt-4 overflow-y-auto flex-grow space-y-2">
+                <h4 class="text-xs font-bold text-slate-500 uppercase">此導師過往調整紀錄</h4>
+                <div id="adjModalTutorHistoryList" class="space-y-2 text-xs"></div>
             </div>
         </div>
     </div>
@@ -1401,8 +1517,69 @@
             return isNaN(parsed) ? '' : parsed;
         }
 
+        function getSortedSalaryHistory(tKey) {
+            const u = users[tKey];
+            if (!u || !Array.isArray(u.salaryHistory)) return [];
+            return [...u.salaryHistory].sort((a, b) => {
+                const dCmp = String(a.effectiveDate || '').localeCompare(String(b.effectiveDate || ''));
+                if (dCmp !== 0) return dCmp;
+                return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+            });
+        }
+
+        function getEffectiveRatesForDate(tKey, dateKey) {
+            const u = users[tKey] || {};
+            const fallbackHourly = Number(u.hourlyRate || 65);
+            const fallbackSpecial = Number(u.specialRate || 100);
+            const history = getSortedSalaryHistory(tKey);
+            if (history.length === 0) {
+                return { hourlyRate: fallbackHourly, specialRate: fallbackSpecial };
+            }
+
+            let matched = null;
+            for (let i = 0; i < history.length; i++) {
+                if (String(history[i].effectiveDate || '') <= dateKey) {
+                    matched = history[i];
+                } else {
+                    break;
+                }
+            }
+
+            if (matched) {
+                return {
+                    hourlyRate: Number(matched.newHourlyRate),
+                    specialRate: Number(matched.newSpecialRate)
+                };
+            }
+
+            return {
+                hourlyRate: Number(history[0].oldHourlyRate),
+                specialRate: Number(history[0].oldSpecialRate)
+            };
+        }
+
+        function getEffectiveRatesForMonth(tKey, year, monthZeroBased) {
+            const daysInMonth = new Date(year, monthZeroBased + 1, 0).getDate();
+            const monthStartKey = getDateKey(year, monthZeroBased, 1);
+            const monthEndKey = getDateKey(year, monthZeroBased, daysInMonth);
+            const startRates = getEffectiveRatesForDate(tKey, monthStartKey);
+            const endRates = getEffectiveRatesForDate(tKey, monthEndKey);
+            const history = getSortedSalaryHistory(tKey);
+            const monthAdjustments = history.filter(h => h.effectiveDate >= monthStartKey && h.effectiveDate <= monthEndKey);
+            return {
+                startHourlyRate: startRates.hourlyRate,
+                endHourlyRate: endRates.hourlyRate,
+                startSpecialRate: startRates.specialRate,
+                endSpecialRate: endRates.specialRate,
+                monthAdjustments: monthAdjustments
+            };
+        }
+
         function updateSalarySummaries(monthKey) {
             const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
+            const [yStr, mStr] = monthKey.split('-');
+            const effYear = parseInt(yStr, 10);
+            const effMonth = parseInt(mStr, 10) - 1;
 
             let totalNormalHours = 0;
             let totalNormalPay = 0;
@@ -1412,7 +1589,8 @@
             let totalTimelessBase = 0;
 
             tutorKeys.forEach(k => {
-                const hRate = users[k].hourlyRate || 65;
+                const eff = getEffectiveRatesForMonth(k, effYear, effMonth);
+                const hRate = eff.endHourlyRate;
                 const rec = (actualSalaries[monthKey] && actualSalaries[monthKey][k]) || {};
 
                 const hrs = parseActualNum(rec.normalHours);
@@ -1503,32 +1681,48 @@
 
             tutorKeys.forEach(tKey => {
                 const u = users[tKey];
-                const hRate = u.hourlyRate || 65;
-                const spRate = u.specialRate || 100;
+                const monthEff = getEffectiveRatesForMonth(tKey, currentYear, currentMonth);
+                const hRate = monthEff.endHourlyRate;
 
                 let totalHours = 0;
                 let specialCount = 0;
+                let budgetNormalSalary = 0;
+                let budgetSpecialSalary = 0;
 
                 let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
                 for (let day = 1; day <= daysInMonth; day++) {
                     const dateKey = getDateKey(currentYear, currentMonth, day);
                     if (submissions[dateKey] && submissions[dateKey][tKey]) {
+                        const dayRates = getEffectiveRatesForDate(tKey, dateKey);
                         Object.keys(submissions[dateKey][tKey]).forEach(slot => {
                             if (submissions[dateKey][tKey][slot] === 'approved') {
                                 if (slot.startsWith('SPECIAL:')) {
                                     specialCount++;
+                                    budgetSpecialSalary += dayRates.specialRate;
                                 } else {
-                                    totalHours += parseSlotHours(slot);
+                                    const hrs = parseSlotHours(slot);
+                                    totalHours += hrs;
+                                    budgetNormalSalary += hrs * dayRates.hourlyRate;
                                 }
                             }
                         });
                     }
                 }
 
-                const budgetNormalSalary = totalHours * hRate;
-                const budgetSpecialSalary = specialCount * spRate;
                 const tutorBudgetSalary = budgetNormalSalary + budgetSpecialSalary;
                 grandTotalBudgetSalary += tutorBudgetSalary;
+
+                const latestAdj = monthEff.monthAdjustments.length > 0 ? monthEff.monthAdjustments[monthEff.monthAdjustments.length - 1] : null;
+                const adjBadgeHtml = latestAdj
+                    ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(tKey)}')" title="點擊查詢調薪紀錄" class="block mt-0.5 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold hover:bg-emerald-100">${escapeHtml(latestAdj.effectiveDate.slice(5))} 調薪</button>`
+                    : '';
+
+                const hourlyDisplay = monthEff.startHourlyRate !== monthEff.endHourlyRate
+                    ? `HK$ ${monthEff.startHourlyRate}→${monthEff.endHourlyRate}/hr`
+                    : `HK$ ${monthEff.endHourlyRate}/hr`;
+                const specialDisplay = monthEff.startSpecialRate !== monthEff.endSpecialRate
+                    ? `HK$ ${monthEff.startSpecialRate}→${monthEff.endSpecialRate}/次`
+                    : `HK$ ${monthEff.endSpecialRate}/次`;
 
                 const record = (actualSalaries[monthKey] && actualSalaries[monthKey][tKey]) || {};
                 const actualNormalHours = formatActualInputVal(record.normalHours);
@@ -1546,9 +1740,12 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${u.status === 'disabled' ? 'opacity-50 bg-slate-100' : ''}">
-                        <td class="px-2 py-2 border-b border-slate-100 font-bold text-slate-800 whitespace-nowrap">${u.name} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</td>
-                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-indigo-700 font-semibold whitespace-nowrap">HK$ ${hRate}/hr</td>
-                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-purple-700 font-semibold whitespace-nowrap">HK$ ${spRate}/次</td>
+                        <td class="px-2 py-2 border-b border-slate-100 font-bold text-slate-800 whitespace-nowrap">
+                            <div>${escapeHtml(u.name)} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</div>
+                            ${adjBadgeHtml}
+                        </td>
+                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-indigo-700 font-semibold whitespace-nowrap">${hourlyDisplay}</td>
+                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-purple-700 font-semibold whitespace-nowrap">${specialDisplay}</td>
                         <td class="px-2 py-2 border-b border-slate-100 text-center font-mono text-slate-600 whitespace-nowrap">${totalHours} hr / ${specialCount} 次</td>
                         <td class="px-2 py-2 border-b border-slate-100 text-right font-mono font-bold text-slate-700 whitespace-nowrap">HK$ ${tutorBudgetSalary.toLocaleString()}</td>
                         <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-indigo-50/40 border-l">
@@ -1613,7 +1810,8 @@
 
             actualSalaries[monthKey][tKey][field] = rawVal === '' ? '' : parseFloat(rawVal);
 
-            const hRate = users[tKey].hourlyRate || 65;
+            const eff = getEffectiveRatesForMonth(tKey, currentYear, currentMonth);
+            const hRate = eff.endHourlyRate;
             const rec = actualSalaries[monthKey][tKey];
             const normalPay = parseActualNum(rec.normalHours) * hRate;
             const rowTotal = normalPay +
@@ -1655,8 +1853,9 @@
 
             tutorKeys.forEach(tKey => {
                 let row = `<tr class="hover:bg-slate-50"><td class="p-3 border-r font-bold">${users[tKey].name}</td>`;
-                const hRate = users[tKey].hourlyRate || 65;
-                const spRate = users[tKey].specialRate || 100;
+                const dayRates = getEffectiveRatesForDate(tKey, dateKey);
+                const hRate = dayRates.hourlyRate;
+                const spRate = dayRates.specialRate;
                 let tutorDailyHours = 0;
                 let tutorDailySpecialCount = 0;
 
@@ -1982,19 +2181,44 @@
             alert('時段設定已儲存，該日已自動設為開放！');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatRateDiffBadge(oldVal, newVal, unit) {
+            const diff = Number((newVal - oldVal).toFixed(2));
+            if (diff > 0) {
+                return `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">+${diff}${unit}</span>`;
+            }
+            if (diff < 0) {
+                return `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">${diff}${unit}</span>`;
+            }
+            return `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold text-[10px]">無變動</span>`;
+        }
+
         function renderTutorManagement() {
             const tbody = document.getElementById('tutorManagementTable');
             if (!tbody) return;
             tbody.innerHTML = '';
-            getSortedTutorKeys().forEach(u => {
+            const sortedKeys = getSortedTutorKeys();
+            sortedKeys.forEach(u => {
                 const t = users[u];
                 const isDisabled = t.status === 'disabled';
+                const historyCount = Array.isArray(t.salaryHistory) ? t.salaryHistory.length : 0;
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${isDisabled ? 'bg-slate-100 opacity-60' : ''}">
-                        <td class="p-3 font-semibold text-slate-800">${t.name}</td>
-                        <td class="p-3 font-mono text-slate-500">${u}</td>
-                        <td class="p-3">${t.subjects || '-'}</td>
-                        <td class="p-3 font-mono">${t.phone || '-'}</td>
+                        <td class="p-3 font-semibold text-slate-800">
+                            <div>${escapeHtml(t.name)}</div>
+                            ${historyCount > 0 ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(u)}')" title="點擊查詢調薪紀錄" class="inline-flex items-center space-x-1 mt-1 text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold transition cursor-pointer"><span>調薪紀錄 ${historyCount} 筆 (查詢)</span></button>` : ''}
+                        </td>
+                        <td class="p-3 font-mono text-slate-500">${escapeHtml(u)}</td>
+                        <td class="p-3">${escapeHtml(t.subjects || '-')}</td>
+                        <td class="p-3 font-mono">${escapeHtml(t.phone || '-')}</td>
                         <td class="p-3 font-mono font-bold text-indigo-700">HK$ ${t.hourlyRate || 65}</td>
                         <td class="p-3 font-mono font-bold text-purple-700">HK$ ${t.specialRate || 100}</td>
                         <td class="p-3">
@@ -2002,8 +2226,9 @@
                                 ${isDisabled ? '已停用' : '正常啟用'}
                             </span>
                         </td>
-                        <td class="p-3 font-mono text-slate-400">${t.pass}</td>
-                        <td class="p-3 text-right space-x-2">
+                        <td class="p-3 font-mono text-slate-400">${escapeHtml(t.pass)}</td>
+                        <td class="p-3 text-right space-x-2 whitespace-nowrap">
+                            <button onclick="openSalaryAdjustmentModal('${u}')" class="text-emerald-600 hover:text-emerald-800 font-semibold text-xs">薪金調整</button>
                             <button onclick="editTutor('${u}')" class="text-indigo-600 hover:text-indigo-800 font-medium text-xs">編輯</button>
                             <button onclick="toggleTutorStatus('${u}')" class="${isDisabled ? 'text-emerald-600 hover:text-emerald-800' : 'text-amber-600 hover:text-amber-800'} font-medium text-xs">
                                 ${isDisabled ? '重新啟用' : '停用帳號'}
@@ -2013,6 +2238,319 @@
                     </tr>
                 `;
             });
+
+            const filterSelect = document.getElementById('salaryAdjustmentFilterSelect');
+            if (filterSelect) {
+                const prevVal = filterSelect.value || 'ALL';
+                filterSelect.innerHTML = `<option value="ALL">全部導師</option>`;
+                sortedKeys.forEach(u => {
+                    filterSelect.innerHTML += `<option value="${escapeHtml(u)}">${escapeHtml(users[u].name)}${users[u].status === 'disabled' ? ' (已停用)' : ''}</option>`;
+                });
+                filterSelect.value = sortedKeys.includes(prevVal) ? prevVal : 'ALL';
+            }
+            renderSalaryAdjustmentHistory();
+            lucide.createIcons();
+        }
+
+        function scrollToSalaryAdjustmentHistory() {
+            const section = document.getElementById('salaryAdjustmentHistorySection');
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function renderSalaryAdjustmentHistory() {
+            const tbody = document.getElementById('salaryAdjustmentHistoryTable');
+            if (!tbody) return;
+            const filterVal = (document.getElementById('salaryAdjustmentFilterSelect') && document.getElementById('salaryAdjustmentFilterSelect').value) || 'ALL';
+
+            const allRecords = [];
+            getSortedTutorKeys().forEach(u => {
+                if (filterVal !== 'ALL' && filterVal !== u) return;
+                const t = users[u];
+                const list = Array.isArray(t.salaryHistory) ? t.salaryHistory : [];
+                list.forEach(item => {
+                    allRecords.push({
+                        tutorKey: u,
+                        tutorName: t.name,
+                        tutorDisabled: t.status === 'disabled',
+                        ...item
+                    });
+                });
+            });
+
+            allRecords.sort((a, b) => {
+                const dCmp = String(b.effectiveDate || '').localeCompare(String(a.effectiveDate || ''));
+                if (dCmp !== 0) return dCmp;
+                return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+            });
+
+            if (allRecords.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">暫無薪金調整紀錄，可點擊上方「輸入薪金調整」或各導師列的「薪金調整」新增。</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allRecords.map(rec => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(rec.effectiveDate || '-')}</td>
+                    <td class="p-3 font-semibold text-slate-800 whitespace-nowrap">
+                        ${escapeHtml(rec.tutorName)}
+                        ${rec.tutorDisabled ? '<span class="ml-1 text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded">已停用</span>' : ''}
+                    </td>
+                    <td class="p-3 font-mono whitespace-nowrap">
+                        <span class="text-slate-400">HK$ ${rec.oldHourlyRate}</span>
+                        <span class="mx-1 text-slate-400">→</span>
+                        <span class="font-bold text-indigo-700">HK$ ${rec.newHourlyRate}</span>
+                        ${formatRateDiffBadge(rec.oldHourlyRate, rec.newHourlyRate, '')}
+                    </td>
+                    <td class="p-3 font-mono whitespace-nowrap">
+                        <span class="text-slate-400">HK$ ${rec.oldSpecialRate}</span>
+                        <span class="mx-1 text-slate-400">→</span>
+                        <span class="font-bold text-purple-700">HK$ ${rec.newSpecialRate}</span>
+                        ${formatRateDiffBadge(rec.oldSpecialRate, rec.newSpecialRate, '')}
+                    </td>
+                    <td class="p-3 text-slate-700">${escapeHtml(rec.reason || '-')}</td>
+                    <td class="p-3 whitespace-nowrap">
+                        <div>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${rec.appliedToCurrent ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                ${rec.appliedToCurrent ? '已同步至現行薪金' : '僅套用於生效日起月份'}
+                            </span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 font-mono">${escapeHtml(rec.createdAtDisplay || '')}</div>
+                    </td>
+                    <td class="p-3 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="editSalaryAdjustment('${escapeHtml(rec.tutorKey)}', '${escapeHtml(rec.id)}')" class="text-indigo-600 hover:text-indigo-800 font-medium text-xs">編輯</button>
+                        <button onclick="deleteSalaryAdjustment('${escapeHtml(rec.tutorKey)}', '${escapeHtml(rec.id)}')" class="text-rose-600 hover:text-rose-800 font-medium text-xs">刪除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function setAdjustmentQuickDate(mode) {
+            const now = new Date();
+            if (mode === 'monthStart') {
+                document.getElementById('adjEffectiveDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+            } else {
+                document.getElementById('adjEffectiveDate').value = now.toISOString().slice(0, 10);
+            }
+        }
+
+        function openSalaryAdjustmentModal(tutorKey) {
+            const select = document.getElementById('adjTutorSelect');
+            const sortedKeys = getSortedTutorKeys();
+            if (sortedKeys.length === 0) {
+                alert('目前沒有導師帳號！');
+                return;
+            }
+
+            select.innerHTML = sortedKeys.map(u =>
+                `<option value="${escapeHtml(u)}">${escapeHtml(users[u].name)}${users[u].status === 'disabled' ? ' (已停用)' : ''}</option>`
+            ).join('');
+            select.disabled = false;
+
+            if (tutorKey && users[tutorKey]) {
+                select.value = tutorKey;
+            }
+
+            document.getElementById('editAdjustmentId').value = '';
+            document.getElementById('adjSubmitBtn').innerText = '儲存薪金調整紀錄';
+            const todayStr = new Date().toISOString().slice(0, 10);
+            document.getElementById('adjEffectiveDate').value = todayStr;
+            document.getElementById('adjReason').value = '';
+            document.getElementById('adjApplyToCurrent').checked = true;
+
+            onAdjustmentTutorChange();
+            document.getElementById('salaryAdjustmentModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function editSalaryAdjustment(tKey, adjId) {
+            const t = users[tKey];
+            if (!t || !Array.isArray(t.salaryHistory)) return;
+            const rec = t.salaryHistory.find(item => item.id === adjId);
+            if (!rec) return;
+
+            openSalaryAdjustmentModal(tKey);
+            const select = document.getElementById('adjTutorSelect');
+            select.value = tKey;
+            select.disabled = true;
+
+            document.getElementById('editAdjustmentId').value = adjId;
+            document.getElementById('adjSubmitBtn').innerText = '更新此筆調整紀錄';
+            document.getElementById('adjEffectiveDate').value = rec.effectiveDate || '';
+            document.getElementById('adjCurrentHourlyLabel').innerText = `HK$ ${rec.oldHourlyRate}`;
+            document.getElementById('adjCurrentSpecialLabel').innerText = `HK$ ${rec.oldSpecialRate}`;
+            document.getElementById('adjNewHourlyRate').value = rec.newHourlyRate;
+            document.getElementById('adjNewSpecialRate').value = rec.newSpecialRate;
+            document.getElementById('adjReason').value = rec.reason || '';
+            document.getElementById('adjApplyToCurrent').checked = Boolean(rec.appliedToCurrent);
+
+            updateAdjustmentDeltaPreview(rec.oldHourlyRate, rec.oldSpecialRate);
+        }
+
+        function closeSalaryAdjustmentModal() {
+            document.getElementById('editAdjustmentId').value = '';
+            document.getElementById('adjTutorSelect').disabled = false;
+            document.getElementById('salaryAdjustmentModal').classList.add('hidden');
+        }
+
+        function onAdjustmentTutorChange() {
+            const tKey = document.getElementById('adjTutorSelect').value;
+            const t = users[tKey];
+            if (!t) return;
+
+            const currentHourly = Number(t.hourlyRate || 65);
+            const currentSpecial = Number(t.specialRate || 100);
+
+            document.getElementById('adjCurrentHourlyLabel').innerText = `HK$ ${currentHourly}`;
+            document.getElementById('adjCurrentSpecialLabel').innerText = `HK$ ${currentSpecial}`;
+            document.getElementById('adjNewHourlyRate').value = currentHourly;
+            document.getElementById('adjNewSpecialRate').value = currentSpecial;
+
+            updateAdjustmentDeltaPreview();
+            renderModalTutorAdjustmentHistory(tKey);
+        }
+
+        function updateAdjustmentDeltaPreview(overrideOldHourly, overrideOldSpecial) {
+            const tKey = document.getElementById('adjTutorSelect').value;
+            const t = users[tKey];
+            if (!t) return;
+
+            const oldHourly = overrideOldHourly !== undefined ? Number(overrideOldHourly) : Number(t.hourlyRate || 65);
+            const oldSpecial = overrideOldSpecial !== undefined ? Number(overrideOldSpecial) : Number(t.specialRate || 100);
+            const newHourly = parseFloat(document.getElementById('adjNewHourlyRate').value);
+            const newSpecial = parseFloat(document.getElementById('adjNewSpecialRate').value);
+
+            const hEl = document.getElementById('adjHourlyDeltaPreview');
+            const sEl = document.getElementById('adjSpecialDeltaPreview');
+
+            if (!isNaN(newHourly)) {
+                const diffH = Number((newHourly - oldHourly).toFixed(2));
+                hEl.innerText = diffH > 0 ? `較調整前 +HK$ ${diffH}/hr` : (diffH < 0 ? `較調整前 -HK$ ${Math.abs(diffH)}/hr` : '與調整前時薪相同');
+                hEl.className = `text-[11px] mt-1 font-semibold ${diffH > 0 ? 'text-emerald-600' : (diffH < 0 ? 'text-rose-600' : 'text-slate-400')}`;
+            } else {
+                hEl.innerText = '';
+            }
+
+            if (!isNaN(newSpecial)) {
+                const diffS = Number((newSpecial - oldSpecial).toFixed(2));
+                sEl.innerText = diffS > 0 ? `較調整前 +HK$ ${diffS}/次` : (diffS < 0 ? `較調整前 -HK$ ${Math.abs(diffS)}/次` : '與調整前特別更薪金相同');
+                sEl.className = `text-[11px] mt-1 font-semibold ${diffS > 0 ? 'text-emerald-600' : (diffS < 0 ? 'text-rose-600' : 'text-slate-400')}`;
+            } else {
+                sEl.innerText = '';
+            }
+        }
+
+        function renderModalTutorAdjustmentHistory(tKey) {
+            const container = document.getElementById('adjModalTutorHistoryList');
+            if (!container || !users[tKey]) return;
+
+            const list = Array.isArray(users[tKey].salaryHistory) ? [...users[tKey].salaryHistory] : [];
+            list.sort((a, b) => {
+                const dCmp = String(b.effectiveDate || '').localeCompare(String(a.effectiveDate || ''));
+                if (dCmp !== 0) return dCmp;
+                return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-slate-400 py-2 text-center bg-slate-50 rounded-lg border border-dashed">此導師暫無調薪紀錄</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(rec => `
+                <div class="p-2.5 rounded-xl border bg-slate-50 flex flex-wrap justify-between items-center gap-2">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono font-bold text-slate-700">${escapeHtml(rec.effectiveDate)}</span>
+                            <span class="font-mono text-indigo-700 font-bold">時薪 HK$ ${rec.oldHourlyRate} → ${rec.newHourlyRate}</span>
+                            <span class="font-mono text-purple-700 font-bold">特別更 HK$ ${rec.oldSpecialRate} → ${rec.newSpecialRate}</span>
+                        </div>
+                        <div class="text-slate-600">原因：${escapeHtml(rec.reason || '-')}</div>
+                    </div>
+                    <div class="flex items-center space-x-1">
+                        <button type="button" onclick="editSalaryAdjustment('${escapeHtml(tKey)}', '${escapeHtml(rec.id)}')" class="text-indigo-600 hover:text-indigo-800 font-semibold text-xs px-2 py-1 rounded hover:bg-indigo-50">編輯</button>
+                        <button type="button" onclick="deleteSalaryAdjustment('${escapeHtml(tKey)}', '${escapeHtml(rec.id)}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs px-2 py-1 rounded hover:bg-rose-50">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleSaveSalaryAdjustment(e) {
+            e.preventDefault();
+            const tKey = document.getElementById('adjTutorSelect').value;
+            const t = users[tKey];
+            if (!t) return;
+
+            const editAdjId = document.getElementById('editAdjustmentId').value;
+            const effectiveDate = document.getElementById('adjEffectiveDate').value;
+            const newHourlyRate = parseFloat(document.getElementById('adjNewHourlyRate').value);
+            const newSpecialRate = parseFloat(document.getElementById('adjNewSpecialRate').value);
+            const reason = document.getElementById('adjReason').value.trim();
+            const applyToCurrent = document.getElementById('adjApplyToCurrent').checked;
+
+            if (isNaN(newHourlyRate) || isNaN(newSpecialRate) || newHourlyRate < 0 || newSpecialRate < 0) {
+                alert('請輸入有效的薪金金額！');
+                return;
+            }
+
+            if (!Array.isArray(t.salaryHistory)) t.salaryHistory = [];
+            const now = new Date();
+
+            if (editAdjId) {
+                const idx = t.salaryHistory.findIndex(item => item.id === editAdjId);
+                if (idx !== -1) {
+                    t.salaryHistory[idx].effectiveDate = effectiveDate;
+                    t.salaryHistory[idx].newHourlyRate = newHourlyRate;
+                    t.salaryHistory[idx].newSpecialRate = newSpecialRate;
+                    t.salaryHistory[idx].reason = reason;
+                    t.salaryHistory[idx].appliedToCurrent = applyToCurrent;
+                }
+            } else {
+                const oldHourlyRate = Number(t.hourlyRate || 65);
+                const oldSpecialRate = Number(t.specialRate || 100);
+                t.salaryHistory.push({
+                    id: `adj_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    effectiveDate: effectiveDate,
+                    oldHourlyRate: oldHourlyRate,
+                    newHourlyRate: newHourlyRate,
+                    oldSpecialRate: oldSpecialRate,
+                    newSpecialRate: newSpecialRate,
+                    reason: reason,
+                    appliedToCurrent: applyToCurrent,
+                    createdAt: now.toISOString(),
+                    createdAtDisplay: now.toLocaleString('zh-HK', { hour12: false })
+                });
+            }
+
+            if (applyToCurrent) {
+                t.hourlyRate = newHourlyRate;
+                t.specialRate = newSpecialRate;
+            }
+
+            document.getElementById('editAdjustmentId').value = '';
+            document.getElementById('adjTutorSelect').disabled = false;
+            document.getElementById('adjSubmitBtn').innerText = '儲存薪金調整紀錄';
+
+            syncCloudData();
+            renderTutorManagement();
+            renderSalaryTab();
+            onAdjustmentTutorChange();
+            document.getElementById('adjReason').value = '';
+            alert(`已成功儲存 ${t.name} 的薪金調整（將由 ${effectiveDate} 起自動套用於各月薪金表）！`);
+        }
+
+        function deleteSalaryAdjustment(tKey, adjId) {
+            const t = users[tKey];
+            if (!t || !Array.isArray(t.salaryHistory)) return;
+            if (!confirm(`確定要刪除 ${t.name} 的這筆薪金調整紀錄嗎？`)) return;
+
+            t.salaryHistory = t.salaryHistory.filter(item => item.id !== adjId);
+            syncCloudData();
+            renderTutorManagement();
+            renderSalaryTab();
+            if (!document.getElementById('salaryAdjustmentModal').classList.contains('hidden')) {
+                renderModalTutorAdjustmentHistory(tKey);
+            }
         }
 
         function openAddTutorModal() {
@@ -2066,7 +2604,7 @@
                 users[editKey].pass = pass;
             } else {
                 if (users[u]) { alert('此帳號已存在！'); return; }
-                users[u] = { name, subjects, role: 'tutor', pass, phone, hourlyRate, specialRate, status: 'active' };
+                users[u] = { name, subjects, role: 'tutor', pass, phone, hourlyRate, specialRate, status: 'active', salaryHistory: [] };
             }
 
             syncCloudData();
