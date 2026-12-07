@@ -565,17 +565,17 @@
                         <table class="w-full text-sm text-left text-slate-600">
                             <thead class="bg-slate-50 text-slate-700 font-semibold border-b">
                                 <tr>
-                                    <th class="p-3">導師姓名</th>
-                                    <th class="p-3">登入帳號</th>
-                                    <th class="p-3">專科 / 科目</th>
-                                    <th class="p-3">WhatsApp 電話</th>
-                                    <th class="p-3 text-indigo-700">SLC 標準時薪</th>
-                                    <th class="p-3 text-indigo-700">SLC 每月個別</th>
-                                    <th class="p-3 text-purple-700">SWPD 特別更 / 小組</th>
-                                    <th class="p-3 text-amber-700">TIMELESS 基本薪金</th>
-                                    <th class="p-3">帳號狀態</th>
-                                    <th class="p-3">密碼</th>
-                                    <th class="p-3 text-right">操作</th>
+                                    <th class="p-3 whitespace-nowrap">導師姓名</th>
+                                    <th class="p-3 whitespace-nowrap">登入帳號</th>
+                                    <th class="p-3 whitespace-nowrap">專科 / 科目</th>
+                                    <th class="p-3 whitespace-nowrap">WhatsApp 電話</th>
+                                    <th class="p-3 text-indigo-700 whitespace-nowrap">SLC 標準時薪</th>
+                                    <th class="p-3 text-indigo-700 whitespace-nowrap">SLC 每月個別</th>
+                                    <th class="p-3 text-purple-700 whitespace-nowrap">SWPD 特別更 / 小組</th>
+                                    <th class="p-3 text-amber-700 whitespace-nowrap">TIMELESS 基本薪金</th>
+                                    <th class="p-3 whitespace-nowrap">帳號狀態</th>
+                                    <th class="p-3 whitespace-nowrap">密碼</th>
+                                    <th class="p-3 text-right whitespace-nowrap">操作</th>
                                 </tr>
                             </thead>
                             <tbody id="tutorManagementTable" class="divide-y"></tbody>
@@ -712,9 +712,9 @@
     </div>
 
     <!-- MODAL: TUTOR SALARY ADJUSTMENT (ADMIN) -->
-    <div id="salaryAdjustmentModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-8 pb-12 overflow-y-auto no-print">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
-            <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
+    <div id="salaryAdjustmentModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="flex justify-between items-center border-b px-6 py-4 flex-shrink-0">
                 <div>
                     <h3 class="text-lg font-bold text-slate-800">輸入及記錄導師薪金調整</h3>
                     <p class="text-xs text-slate-500 mt-0.5">儲存後會自動保留調薪前後記錄，並可同步更新導師目前薪金。</p>
@@ -722,100 +722,102 @@
                 <button onclick="closeSalaryAdjustmentModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
-            <form onsubmit="handleSaveSalaryAdjustment(event)" class="space-y-4 flex-shrink-0">
-                <input type="hidden" id="editAdjustmentId" value="">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold mb-1 text-slate-700">選擇導師</label>
-                        <select id="adjTutorSelect" onchange="onAdjustmentTutorChange()" required class="w-full p-2.5 border rounded-lg text-sm bg-white font-semibold"></select>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-xs font-semibold text-slate-700">調整生效日期</label>
-                            <div class="flex items-center space-x-1.5">
-                                <button type="button" onclick="setAdjustmentQuickDate('monthStart')" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">本月1日</button>
-                                <button type="button" onclick="setAdjustmentQuickDate('today')" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold">今日</button>
-                            </div>
-                        </div>
-                        <input type="date" id="adjEffectiveDate" required class="w-full p-2.5 border rounded-lg text-sm font-mono">
-                    </div>
-                </div>
-
-                <div id="adjCurrentRateBanner" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5 text-xs">
-                    <div class="font-semibold text-slate-600">調整前基準薪金：</div>
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono font-bold">
-                        <span class="text-indigo-700">SLC 時薪：<span id="adjCurrentHourlyLabel">HK$ 0</span>/hr</span>
-                        <span class="text-indigo-700">SLC 每月個別：<span id="adjCurrentSlcIndividualLabel">HK$ 0</span>/月</span>
-                        <span class="text-purple-700">SWPD 特別更：<span id="adjCurrentSpecialLabel">HK$ 0</span>/次</span>
-                        <span class="text-amber-700">TIMELESS 基本薪金：<span id="adjCurrentTimelessBaseLabel">HK$ 0</span>/月</span>
-                    </div>
-                </div>
-
-                <!-- SLC Category -->
-                <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-center space-x-2">
-                        <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-black tracking-wider">SLC</span>
-                        <span class="text-xs font-bold text-indigo-900">SLC 類別薪金調整</span>
-                    </div>
+            <div class="px-6 py-4 overflow-y-auto flex-1 space-y-4">
+                <form onsubmit="handleSaveSalaryAdjustment(event)" class="space-y-3">
+                    <input type="hidden" id="editAdjustmentId" value="">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold mb-1 text-indigo-800">調整後標準時薪 (HKD/hr)</label>
-                            <input type="number" id="adjNewHourlyRate" step="0.5" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-indigo-900 bg-white">
-                            <p id="adjHourlyDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            <label class="block text-xs font-semibold mb-1 text-slate-700">選擇導師</label>
+                            <select id="adjTutorSelect" onchange="onAdjustmentTutorChange()" required class="w-full p-2 border rounded-lg text-sm bg-white font-semibold"></select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold mb-1 text-indigo-800">調整後每月個別薪金 (HKD/月)</label>
-                            <input type="number" id="adjNewSlcIndividualRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-indigo-900 bg-white">
-                            <p id="adjSlcIndividualDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-700">調整生效日期</label>
+                                <div class="flex items-center space-x-1.5">
+                                    <button type="button" onclick="setAdjustmentQuickDate('monthStart')" class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold">本月1日</button>
+                                    <button type="button" onclick="setAdjustmentQuickDate('today')" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold">今日</button>
+                                </div>
+                            </div>
+                            <input type="date" id="adjEffectiveDate" required class="w-full p-2 border rounded-lg text-sm font-mono">
                         </div>
                     </div>
-                </div>
 
-                <!-- SWPD & TIMELESS Categories -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-3.5 space-y-2">
+                    <div id="adjCurrentRateBanner" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1 text-xs">
+                        <div class="font-semibold text-slate-600">調整前基準薪金：</div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono font-bold">
+                            <span class="text-indigo-700">SLC 時薪：<span id="adjCurrentHourlyLabel">HK$ 0</span>/hr</span>
+                            <span class="text-indigo-700">SLC 每月個別：<span id="adjCurrentSlcIndividualLabel">HK$ 0</span>/月</span>
+                            <span class="text-purple-700">SWPD 特別更：<span id="adjCurrentSpecialLabel">HK$ 0</span>/次</span>
+                            <span class="text-amber-700">TIMELESS 基本薪金：<span id="adjCurrentTimelessBaseLabel">HK$ 0</span>/月</span>
+                        </div>
+                    </div>
+
+                    <!-- SLC Category -->
+                    <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3 space-y-2">
                         <div class="flex items-center space-x-2">
-                            <span class="px-2 py-0.5 rounded bg-purple-600 text-white text-[10px] font-black tracking-wider">SWPD</span>
-                            <span class="text-xs font-bold text-purple-900">SWPD 類別</span>
+                            <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-black tracking-wider">SLC</span>
+                            <span class="text-xs font-bold text-indigo-900">SLC 類別薪金調整</span>
                         </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1 text-purple-800">調整後特別更 / 小組薪金 (HKD/次)</label>
-                            <input type="number" id="adjNewSpecialRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-purple-900 bg-white">
-                            <p id="adjSpecialDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
-                        </div>
-                    </div>
-                    <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-3.5 space-y-2">
-                        <div class="flex items-center space-x-2">
-                            <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black tracking-wider">TIMELESS</span>
-                            <span class="text-xs font-bold text-amber-900">TIMELESS 類別</span>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1 text-amber-800">調整後基本薪金 (HKD/月)</label>
-                            <input type="number" id="adjNewTimelessBaseRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-amber-900 bg-white">
-                            <p id="adjTimelessBaseDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-indigo-800">調整後標準時薪 (HKD/hr)</label>
+                                <input type="number" id="adjNewHourlyRate" step="0.5" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-indigo-900 bg-white">
+                                <p id="adjHourlyDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-indigo-800">調整後每月個別薪金 (HKD/月)</label>
+                                <input type="number" id="adjNewSlcIndividualRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-indigo-900 bg-white">
+                                <p id="adjSlcIndividualDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- SWPD & TIMELESS Categories -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded bg-purple-600 text-white text-[10px] font-black tracking-wider">SWPD</span>
+                                <span class="text-xs font-bold text-purple-900">SWPD 類別</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-purple-800">調整後特別更 / 小組薪金 (HKD/次)</label>
+                                <input type="number" id="adjNewSpecialRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-purple-900 bg-white">
+                                <p id="adjSpecialDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black tracking-wider">TIMELESS</span>
+                                <span class="text-xs font-bold text-amber-900">TIMELESS 類別</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1 text-amber-800">調整後基本薪金 (HKD/月)</label>
+                                <input type="number" id="adjNewTimelessBaseRate" step="1" min="0" required oninput="updateAdjustmentDeltaPreview()" class="w-full p-2 border rounded-lg text-sm font-mono font-bold text-amber-900 bg-white">
+                                <p id="adjTimelessBaseDeltaPreview" class="text-[11px] mt-1 font-semibold text-slate-400"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1 text-slate-700">調整原因 / 備註</label>
+                        <input type="text" id="adjReason" required placeholder="例如：試用期滿加薪、年度表現調整、TIMELESS 基本薪金調整" class="w-full p-2 border rounded-lg text-sm">
+                    </div>
+
+                    <label class="flex items-center space-x-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 cursor-pointer text-xs text-emerald-900 font-semibold">
+                        <input type="checkbox" id="adjApplyToCurrent" checked class="rounded text-emerald-600">
+                        <span>同時更新導師帳號顯示之目前薪金（全月薪金表將自動依「調整生效日期」起套用新薪金）</span>
+                    </label>
+
+                    <div class="flex justify-end space-x-3 pt-1">
+                        <button type="button" onclick="closeSalaryAdjustmentModal()" class="px-4 py-2 border rounded-lg text-sm">取消</button>
+                        <button type="submit" id="adjSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow">儲存薪金調整紀錄</button>
+                    </div>
+                </form>
+
+                <div class="border-t pt-4 space-y-2 pb-1">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase">此導師過往調整紀錄</h4>
+                    <div id="adjModalTutorHistoryList" class="space-y-2 text-xs"></div>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold mb-1 text-slate-700">調整原因 / 備註</label>
-                    <input type="text" id="adjReason" required placeholder="例如：試用期滿加薪、年度表現調整、TIMELESS 基本薪金調整" class="w-full p-2.5 border rounded-lg text-sm">
-                </div>
-
-                <label class="flex items-center space-x-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 cursor-pointer text-xs text-emerald-900 font-semibold">
-                    <input type="checkbox" id="adjApplyToCurrent" checked class="rounded text-emerald-600">
-                    <span>同時更新導師帳號顯示之目前薪金（全月薪金表將自動依「調整生效日期」起套用新薪金）</span>
-                </label>
-
-                <div class="flex justify-end space-x-3 pt-1">
-                    <button type="button" onclick="closeSalaryAdjustmentModal()" class="px-4 py-2 border rounded-lg text-sm">取消</button>
-                    <button type="submit" id="adjSubmitBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow">儲存薪金調整紀錄</button>
-                </div>
-            </form>
-
-            <div class="border-t pt-4 overflow-y-auto flex-grow space-y-2">
-                <h4 class="text-xs font-bold text-slate-500 uppercase">此導師過往調整紀錄</h4>
-                <div id="adjModalTutorHistoryList" class="space-y-2 text-xs"></div>
             </div>
         </div>
     </div>
@@ -2809,7 +2811,7 @@
 
                 const latestAdj = monthEff.monthAdjustments.length > 0 ? monthEff.monthAdjustments[monthEff.monthAdjustments.length - 1] : null;
                 const adjBadgeHtml = latestAdj
-                    ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(tKey)}')" title="點擊查詢調薪紀錄" class="block mt-0.5 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold hover:bg-emerald-100">${escapeHtml(latestAdj.effectiveDate.slice(5))} 調薪</button>`
+                    ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(tKey)}')" title="點擊查詢調薪紀錄" class="block mt-0.5 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold hover:bg-emerald-100 whitespace-nowrap">${escapeHtml(latestAdj.effectiveDate.slice(5))} 調薪</button>`
                     : '';
 
                 const hourlyDisplay = monthEff.startHourlyRate !== monthEff.endHourlyRate
@@ -3316,18 +3318,18 @@
                 const historyCount = Array.isArray(t.salaryHistory) ? t.salaryHistory.length : 0;
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${isDisabled ? 'bg-slate-100 opacity-60' : ''}">
-                        <td class="p-3 font-semibold text-slate-800">
+                        <td class="p-3 font-semibold text-slate-800 whitespace-nowrap">
                             <div>${escapeHtml(t.name)}</div>
-                            ${historyCount > 0 ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(u)}')" title="點擊查詢調薪紀錄" class="inline-flex items-center space-x-1 mt-1 text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold transition cursor-pointer"><span>調薪紀錄 ${historyCount} 筆 (查詢)</span></button>` : ''}
+                            ${historyCount > 0 ? `<button type="button" onclick="openSalaryAdjustmentModal('${escapeHtml(u)}')" title="點擊查詢調薪紀錄" class="inline-flex items-center space-x-1 mt-1 text-[10px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded font-semibold transition cursor-pointer whitespace-nowrap"><span>調薪紀錄 ${historyCount} 筆 (查詢)</span></button>` : ''}
                         </td>
-                        <td class="p-3 font-mono text-slate-500">${escapeHtml(u)}</td>
+                        <td class="p-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(u)}</td>
                         <td class="p-3">${escapeHtml(t.subjects || '-')}</td>
-                        <td class="p-3 font-mono">${escapeHtml(t.phone || '-')}</td>
-                        <td class="p-3 font-mono font-bold text-indigo-700">HK$ ${t.hourlyRate || 65}/hr</td>
-                        <td class="p-3 font-mono font-bold text-indigo-600">HK$ ${Number(t.slcIndividualRate || 0).toLocaleString()}</td>
-                        <td class="p-3 font-mono font-bold text-purple-700">HK$ ${t.specialRate || 100}/次</td>
-                        <td class="p-3 font-mono font-bold text-amber-700">HK$ ${Number(t.timelessBaseRate || 0).toLocaleString()}</td>
-                        <td class="p-3">
+                        <td class="p-3 font-mono whitespace-nowrap">${escapeHtml(t.phone || '-')}</td>
+                        <td class="p-3 font-mono font-bold text-indigo-700 whitespace-nowrap">HK$ ${t.hourlyRate || 65}/hr</td>
+                        <td class="p-3 font-mono font-bold text-indigo-600 whitespace-nowrap">HK$ ${Number(t.slcIndividualRate || 0).toLocaleString()}</td>
+                        <td class="p-3 font-mono font-bold text-purple-700 whitespace-nowrap">HK$ ${t.specialRate || 100}/次</td>
+                        <td class="p-3 font-mono font-bold text-amber-700 whitespace-nowrap">HK$ ${Number(t.timelessBaseRate || 0).toLocaleString()}</td>
+                        <td class="p-3 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded text-xs font-bold ${isDisabled ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
                                 ${isDisabled ? '已停用' : '正常啟用'}
                             </span>
