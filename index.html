@@ -138,7 +138,7 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div id="headerInnerContainer" class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <div class="bg-indigo-600 text-white p-2 rounded-lg font-bold flex items-center justify-center shadow">
                     <i data-lucide="calendar" class="w-5 h-5"></i>
@@ -159,7 +159,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:px-8">
+    <main id="mainContainer" class="flex-grow max-w-full w-full mx-auto p-4 sm:px-6 lg:px-8">
 
         <!-- 1. LOGIN SCREEN -->
         <div id="loginSection" class="max-w-md mx-auto my-12 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
@@ -234,8 +234,8 @@
 
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-4">
                 <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-slate-500 uppercase">
-                    <div class="py-2">一 (Mon)</div><div class="py-2">二 (Tue)</div><div class="py-2 text-indigo-600 font-black">三 (Wed)</div>
-                    <div class="py-2">四 (Thu)</div><div class="py-2">五 (Fri)</div><div class="py-2 text-indigo-600">六 (Sat)</div><div class="py-2 text-red-500">日 (Sun)</div>
+                    <div class="py-2 text-red-500">日 (Sun)</div><div class="py-2">一 (Mon)</div><div class="py-2">二 (Tue)</div><div class="py-2 text-indigo-600 font-black">三 (Wed)</div>
+                    <div class="py-2">四 (Thu)</div><div class="py-2">五 (Fri)</div><div class="py-2 text-indigo-600">六 (Sat)</div>
                 </div>
                 <div id="tutorCalendarGrid" class="grid grid-cols-7 gap-2"></div>
             </div>
@@ -340,17 +340,17 @@
                     </div>
 
                     <div id="matrixWeekdayHeader" class="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-600 uppercase mb-2">
-                        <div class="py-2 bg-slate-100 rounded-lg">一</div><div class="py-2 bg-slate-100 rounded-lg">二</div>
+                        <div class="py-2 bg-slate-100 rounded-lg text-red-500">日</div><div class="py-2 bg-slate-100 rounded-lg">一</div><div class="py-2 bg-slate-100 rounded-lg">二</div>
                         <div class="py-2 bg-indigo-100 text-indigo-800 rounded-lg font-black">三</div><div class="py-2 bg-slate-100 rounded-lg">四</div>
-                        <div class="py-2 bg-slate-100 rounded-lg">五</div><div class="py-2 bg-slate-100 rounded-lg text-indigo-600">六</div><div class="py-2 bg-slate-100 rounded-lg text-red-500">日</div>
+                        <div class="py-2 bg-slate-100 rounded-lg">五</div><div class="py-2 bg-slate-100 rounded-lg text-indigo-600">六</div>
                     </div>
                     <div id="adminMatrixCalendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3"></div>
                 </div>
             </div>
 
             <!-- TAB 2: SALARY BUDGET TAB -->
-            <div id="adminTabSalary" class="hidden bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b pb-4">
+            <div id="adminTabSalary" class="hidden bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 border-b pb-4">
                     <div class="space-y-2">
                         <div class="flex flex-wrap items-center gap-3">
                             <h3 class="text-xl font-bold text-slate-800">全月導師薪金預算彙整表</h3>
@@ -364,43 +364,85 @@
                         <p id="salaryMonthSubtitle" class="text-xs text-slate-500"></p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="bg-slate-50 border border-slate-200 px-5 py-3 rounded-2xl flex items-center space-x-3">
+                    <div class="flex flex-wrap items-stretch gap-3">
+                        <div class="bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-2xl flex items-center space-x-3">
                             <div class="bg-slate-600 text-white p-2 rounded-xl shadow"><i data-lucide="calculator" class="w-5 h-5"></i></div>
                             <div>
                                 <p class="text-[11px] font-semibold text-slate-500 uppercase">全月預計薪金總支出</p>
-                                <p id="totalMonthlySalaryBudget" class="text-xl font-black text-slate-800 font-mono">HK$ 0</p>
+                                <p id="totalMonthlySalaryBudget" class="text-lg font-black text-slate-800 font-mono">HK$ 0</p>
                             </div>
                         </div>
-                        <div class="bg-emerald-50 border border-emerald-200 px-5 py-3 rounded-2xl flex items-center space-x-3">
-                            <div class="bg-emerald-600 text-white p-2 rounded-xl shadow"><i data-lucide="coins" class="w-5 h-5"></i></div>
-                            <div>
-                                <p class="text-[11px] font-semibold text-emerald-700 uppercase">全月確實支薪總支出</p>
-                                <p id="totalMonthlyActualSalary" class="text-xl font-black text-emerald-800 font-mono">HK$ 0</p>
+                        <div class="bg-emerald-50/70 border border-emerald-200 px-4 py-2.5 rounded-2xl flex flex-wrap items-center gap-3">
+                            <div class="flex items-center space-x-2 pr-3 border-r border-indigo-200/70">
+                                <span class="text-[11px] font-black text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded">SLC</span>
+                                <span id="totalMonthlySlcSalary" class="text-sm font-black text-indigo-900 font-mono">HK$ 0</span>
+                            </div>
+                            <div class="flex items-center space-x-2 pr-3 border-r border-purple-200/70">
+                                <span class="text-[11px] font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded">SWPD</span>
+                                <span id="totalMonthlySwpdSalary" class="text-sm font-black text-purple-900 font-mono">HK$ 0</span>
+                            </div>
+                            <div class="flex items-center space-x-2 pr-3 border-r border-amber-200/70">
+                                <span class="text-[11px] font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded">TIMELESS</span>
+                                <span id="totalMonthlyTimelessSalary" class="text-sm font-black text-amber-900 font-mono">HK$ 0</span>
+                            </div>
+                            <div class="flex items-center space-x-2.5 pl-1">
+                                <div class="bg-emerald-600 text-white p-2 rounded-xl shadow"><i data-lucide="coins" class="w-4 h-4"></i></div>
+                                <div>
+                                    <p class="text-[11px] font-semibold text-emerald-700 uppercase">全月確實支薪總支出</p>
+                                    <p id="totalMonthlyActualSalary" class="text-lg font-black text-emerald-800 font-mono">HK$ 0</p>
+                                </div>
                             </div>
                         </div>
-                        <button onclick="saveActualSalaries()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-3 rounded-xl shadow transition flex items-center space-x-1.5 text-xs">
+                        <button onclick="saveActualSalaries()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-1.5 text-xs">
                             <i data-lucide="save" class="w-4 h-4"></i><span>儲存確實支薪紀錄</span>
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border">
-                    <table class="w-full text-sm text-left text-slate-600">
-                        <thead class="bg-slate-100 text-slate-700 font-bold border-b text-xs uppercase">
+                <div class="rounded-xl border border-slate-200 overflow-x-auto lg:overflow-x-clip">
+                    <table class="w-full text-xs text-left text-slate-600 border-separate border-spacing-0">
+                        <thead class="sticky top-16 z-20 bg-slate-100 text-slate-700 font-bold text-[11px] uppercase shadow-sm">
                             <tr>
-                                <th class="p-3">導師姓名</th>
-                                <th class="p-3">標準時薪</th>
-                                <th class="p-3">特別更固定薪金</th>
-                                <th class="p-3 text-center">預計總工時 / 特別更</th>
-                                <th class="p-3 text-right">預計總薪金</th>
-                                <th class="p-3 text-center bg-indigo-50/70 text-indigo-800 border-l">普通更確實時數 (小時)</th>
-                                <th class="p-3 text-right bg-indigo-50/40 text-indigo-700">普通更確實薪金</th>
-                                <th class="p-3 text-center bg-purple-50/70 text-purple-800 border-l">特別更確實薪金 (HKD)</th>
-                                <th class="p-3 text-right bg-emerald-50/80 text-emerald-800 border-l">每月確實支薪金額</th>
+                                <th rowspan="2" class="px-2 py-2.5 align-middle bg-slate-100 border-b border-slate-200">導師姓名</th>
+                                <th rowspan="2" class="px-2 py-2.5 align-middle bg-slate-100 border-b border-slate-200">標準時薪</th>
+                                <th rowspan="2" class="px-2 py-2.5 align-middle bg-slate-100 border-b border-slate-200 leading-tight">特別更<br>固定薪金</th>
+                                <th rowspan="2" class="px-2 py-2.5 text-center align-middle bg-slate-100 border-b border-slate-200 leading-tight">預計總工時 /<br>特別更</th>
+                                <th rowspan="2" class="px-2 py-2.5 text-right align-middle bg-slate-100 border-b border-slate-200 leading-tight">預計<br>總薪金</th>
+                                <th colspan="3" class="px-2 py-1.5 text-center bg-indigo-100 text-indigo-900 border-l border-b border-indigo-200 tracking-wider font-black">SLC</th>
+                                <th colspan="2" class="px-2 py-1.5 text-center bg-purple-100 text-purple-900 border-l border-b border-purple-200 tracking-wider font-black">SWPD</th>
+                                <th colspan="1" class="px-2 py-1.5 text-center bg-amber-100 text-amber-900 border-l border-b border-amber-200 tracking-wider font-black">TIMELESS</th>
+                                <th rowspan="2" class="px-2 py-2.5 text-right bg-emerald-100 text-emerald-900 border-l border-b border-emerald-200 align-middle leading-tight">每月確實<br>支薪金額</th>
+                            </tr>
+                            <tr>
+                                <th class="px-1.5 py-2 text-center bg-indigo-50 text-indigo-800 border-l border-b border-indigo-200 leading-tight">普通更確實<br>時數 (小時)</th>
+                                <th class="px-1.5 py-2 text-right bg-indigo-50 text-indigo-700 border-b border-indigo-200 leading-tight">普通更<br>確實薪金</th>
+                                <th class="px-1.5 py-2 text-center bg-indigo-50 text-indigo-800 border-b border-indigo-200 leading-tight">每月個別<br>薪金 (HKD)</th>
+                                <th class="px-1.5 py-2 text-center bg-purple-50 text-purple-800 border-l border-b border-purple-200 leading-tight">小組費用<br>(HKD)</th>
+                                <th class="px-1.5 py-2 text-center bg-purple-50 text-purple-800 border-b border-purple-200 leading-tight">Outing<br>薪金 (HKD)</th>
+                                <th class="px-1.5 py-2 text-center bg-amber-50 text-amber-800 border-l border-b border-amber-200 leading-tight">基本薪金<br>(HKD)</th>
                             </tr>
                         </thead>
-                        <tbody id="monthlySalaryTableBody" class="divide-y text-xs"></tbody>
+                        <tbody id="monthlySalaryTableBody" class="text-xs"></tbody>
+                        <tfoot class="text-xs">
+                            <tr class="bg-slate-50 font-bold">
+                                <td colspan="4" class="px-2 py-2.5 text-right text-slate-600 border-t-2 border-slate-300 whitespace-nowrap">各欄合計：</td>
+                                <td id="footTotalBudget" class="px-2 py-2.5 text-right font-mono font-bold text-slate-800 border-t-2 border-slate-300 whitespace-nowrap">HK$ 0</td>
+                                <td id="footTotalNormalHours" class="px-1.5 py-2.5 text-center font-mono font-bold text-indigo-800 bg-indigo-50/50 border-t-2 border-slate-300 border-l whitespace-nowrap">0 hr</td>
+                                <td id="footTotalNormalPay" class="px-1.5 py-2.5 text-right font-mono font-bold text-indigo-800 bg-indigo-50/30 border-t-2 border-slate-300 whitespace-nowrap">HK$ 0</td>
+                                <td id="footTotalSlcIndividual" class="px-1.5 py-2.5 text-center font-mono font-bold text-indigo-800 bg-indigo-50/50 border-t-2 border-slate-300 whitespace-nowrap">HK$ 0</td>
+                                <td id="footTotalGroupFee" class="px-1.5 py-2.5 text-center font-mono font-bold text-purple-800 bg-purple-50/50 border-t-2 border-slate-300 border-l whitespace-nowrap">HK$ 0</td>
+                                <td id="footTotalOuting" class="px-1.5 py-2.5 text-center font-mono font-bold text-purple-800 bg-purple-50/50 border-t-2 border-slate-300 whitespace-nowrap">HK$ 0</td>
+                                <td id="footTotalTimelessBase" class="px-1.5 py-2.5 text-center font-mono font-bold text-amber-800 bg-amber-50/50 border-t-2 border-slate-300 border-l whitespace-nowrap">HK$ 0</td>
+                                <td id="footGrandTotalActual" class="px-2 py-2.5 text-right font-mono font-black text-emerald-800 bg-emerald-50/70 border-t-2 border-slate-300 border-l whitespace-nowrap text-sm">HK$ 0</td>
+                            </tr>
+                            <tr class="font-black">
+                                <td colspan="5" class="px-2 py-2.5 text-right bg-slate-100 text-slate-700 border-t border-slate-200 whitespace-nowrap">分類確實支出合計：</td>
+                                <td colspan="3" class="px-2 py-2.5 text-center font-mono text-indigo-900 bg-indigo-100/70 border-t border-l border-indigo-200 whitespace-nowrap">SLC 合計：<span id="footSubtotalSlc">HK$ 0</span></td>
+                                <td colspan="2" class="px-2 py-2.5 text-center font-mono text-purple-900 bg-purple-100/70 border-t border-l border-purple-200 whitespace-nowrap">SWPD 合計：<span id="footSubtotalSwpd">HK$ 0</span></td>
+                                <td colspan="1" class="px-2 py-2.5 text-center font-mono text-amber-900 bg-amber-100/70 border-t border-l border-amber-200 whitespace-nowrap">TIMELESS 合計：<span id="footSubtotalTimeless">HK$ 0</span></td>
+                                <td id="footGrandTotalActualSummary" class="px-2 py-2.5 text-right font-mono text-emerald-900 bg-emerald-100/90 border-t border-l border-emerald-200 whitespace-nowrap text-sm">總計：HK$ 0</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
@@ -812,7 +854,7 @@
         }
 
         function fetchHKHolidays() {
-            fetch('https://www.1823.gov.hk/common/ical/tc.json')
+            fetch('/api/hk-holidays')
                 .then(res => res.json())
                 .then(data => {
                     if (data && data.vcalendar && data.vcalendar[0] && data.vcalendar[0].vevent) {
@@ -1086,7 +1128,7 @@
             document.getElementById('tutorMonthYearText').innerText = `${currentYear}年 ${currentMonth + 1}月`;
             const grid = document.getElementById('tutorCalendarGrid');
             grid.innerHTML = '';
-            let blankCount = (new Date(currentYear, currentMonth, 1).getDay() || 7) - 1;
+            let blankCount = new Date(currentYear, currentMonth, 1).getDay();
             let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
             for (let i = 0; i < blankCount; i++) grid.appendChild(document.createElement('div'));
@@ -1099,7 +1141,7 @@
                 const isRedDay = Boolean(holidayName) || dow === 0;
 
                 const card = document.createElement('div');
-                card.className = `p-2.5 rounded-xl border flex flex-col justify-between min-h-[110px] ${!open ? 'bg-slate-100 text-slate-400' : (holidayName ? 'bg-rose-50/25 border-rose-200 shadow-sm' : 'bg-white shadow-sm')}`;
+                card.className = `p-2.5 rounded-xl border flex flex-col justify-between min-h-[110px] ${!open ? (holidayName ? 'bg-rose-50/40 border-rose-200 text-slate-500' : 'bg-slate-100 text-slate-400') : (holidayName ? 'bg-rose-50/25 border-rose-200 shadow-sm' : 'bg-white shadow-sm')}`;
                 let html = `<div class="flex justify-between items-center gap-1"><span class="font-bold text-xs ${isRedDay ? 'text-red-600' : ''}">${day}日</span>${holidayName ? `<span class="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold leading-tight">${holidayName}</span>` : ''}</div>`;
                 if (!open) {
                     html += `<div class="text-[11px] text-slate-400 py-2">休館</div>`;
@@ -1276,7 +1318,7 @@
             const grid = document.getElementById('adminMatrixCalendarGrid');
             if (!grid) return;
             grid.innerHTML = '';
-            let blankCount = (new Date(currentYear, currentMonth, 1).getDay() || 7) - 1;
+            let blankCount = new Date(currentYear, currentMonth, 1).getDay();
             let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
             for (let i = 0; i < blankCount; i++) grid.appendChild(document.createElement('div'));
@@ -1347,6 +1389,106 @@
         }
 
         // --- SALARY BUDGET & ACTUAL PAYROLL TAB ---
+        function parseActualNum(val) {
+            if (val === undefined || val === null || val === '') return 0;
+            const parsed = parseFloat(val);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function formatActualInputVal(val) {
+            if (val === undefined || val === null || val === '') return '';
+            const parsed = parseFloat(val);
+            return isNaN(parsed) ? '' : parsed;
+        }
+
+        function updateSalarySummaries(monthKey) {
+            const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
+
+            let totalNormalHours = 0;
+            let totalNormalPay = 0;
+            let totalSlcIndividual = 0;
+            let totalGroupFee = 0;
+            let totalOuting = 0;
+            let totalTimelessBase = 0;
+
+            tutorKeys.forEach(k => {
+                const hRate = users[k].hourlyRate || 65;
+                const rec = (actualSalaries[monthKey] && actualSalaries[monthKey][k]) || {};
+
+                const hrs = parseActualNum(rec.normalHours);
+                const normalPay = hrs * hRate;
+                const slcIndividual = parseActualNum(rec.slcIndividualSalary);
+                const groupFee = parseActualNum(rec.specialSalary);
+                const outingPay = parseActualNum(rec.swpdOutingSalary);
+                const timelessBase = parseActualNum(rec.timelessBaseSalary);
+
+                totalNormalHours += hrs;
+                totalNormalPay += normalPay;
+                totalSlcIndividual += slcIndividual;
+                totalGroupFee += groupFee;
+                totalOuting += outingPay;
+                totalTimelessBase += timelessBase;
+            });
+
+            const totalSlc = totalNormalPay + totalSlcIndividual;
+            const totalSwpd = totalGroupFee + totalOuting;
+            const totalTimeless = totalTimelessBase;
+            const grandTotalActual = totalSlc + totalSwpd + totalTimeless;
+
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = text;
+            };
+
+            setText('totalMonthlySlcSalary', `HK$ ${totalSlc.toLocaleString()}`);
+            setText('totalMonthlySwpdSalary', `HK$ ${totalSwpd.toLocaleString()}`);
+            setText('totalMonthlyTimelessSalary', `HK$ ${totalTimeless.toLocaleString()}`);
+            setText('totalMonthlyActualSalary', `HK$ ${grandTotalActual.toLocaleString()}`);
+
+            setText('footTotalNormalHours', `${Number(totalNormalHours.toFixed(2))} hr`);
+            setText('footTotalNormalPay', `HK$ ${totalNormalPay.toLocaleString()}`);
+            setText('footTotalSlcIndividual', `HK$ ${totalSlcIndividual.toLocaleString()}`);
+            setText('footTotalGroupFee', `HK$ ${totalGroupFee.toLocaleString()}`);
+            setText('footTotalOuting', `HK$ ${totalOuting.toLocaleString()}`);
+            setText('footTotalTimelessBase', `HK$ ${totalTimelessBase.toLocaleString()}`);
+            setText('footGrandTotalActual', `HK$ ${grandTotalActual.toLocaleString()}`);
+
+            setText('footSubtotalSlc', `HK$ ${totalSlc.toLocaleString()}`);
+            setText('footSubtotalSwpd', `HK$ ${totalSwpd.toLocaleString()}`);
+            setText('footSubtotalTimeless', `HK$ ${totalTimeless.toLocaleString()}`);
+            setText('footGrandTotalActualSummary', `總計：HK$ ${grandTotalActual.toLocaleString()}`);
+        }
+
+        function getTutorSurname(tKey) {
+            const name = (users[tKey] && users[tKey].name ? users[tKey].name : tKey).trim();
+            const parts = name.split(/\s+/).filter(Boolean);
+            if (parts.length <= 1) return name.toLowerCase();
+            const keyLower = tKey.toLowerCase();
+            if (keyLower.endsWith(parts[0].toLowerCase()) && !keyLower.endsWith(parts[parts.length - 1].toLowerCase())) {
+                return parts[0].toLowerCase();
+            }
+            return parts[parts.length - 1].toLowerCase();
+        }
+
+        function getSortedTutorKeys() {
+            return Object.keys(users)
+                .filter(u => users[u].role === 'tutor')
+                .sort((a, b) => {
+                    const aDisabled = users[a].status === 'disabled' ? 1 : 0;
+                    const bDisabled = users[b].status === 'disabled' ? 1 : 0;
+                    if (aDisabled !== bDisabled) return aDisabled - bDisabled;
+
+                    const sA = getTutorSurname(a);
+                    const sB = getTutorSurname(b);
+                    const cmpSurname = sA.localeCompare(sB, 'en', { sensitivity: 'base' });
+                    if (cmpSurname !== 0) return cmpSurname;
+
+                    const nA = (users[a].name || a).trim();
+                    const nB = (users[b].name || b).trim();
+                    return nA.localeCompare(nB, 'zh-Hant', { sensitivity: 'base' });
+                });
+        }
+
         function renderSalaryTab() {
             const monthKey = getMonthKey(currentYear, currentMonth);
             const salaryMonthTextEl = document.getElementById('salaryMonthText');
@@ -1357,8 +1499,7 @@
             tbody.innerHTML = '';
 
             let grandTotalBudgetSalary = 0;
-            let grandTotalActualSalary = 0;
-            const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
+            const tutorKeys = getSortedTutorKeys();
 
             tutorKeys.forEach(tKey => {
                 const u = users[tKey];
@@ -1390,37 +1531,60 @@
                 grandTotalBudgetSalary += tutorBudgetSalary;
 
                 const record = (actualSalaries[monthKey] && actualSalaries[monthKey][tKey]) || {};
-                const actualNormalHours = record.normalHours !== undefined && record.normalHours !== '' ? parseFloat(record.normalHours) : '';
-                const actualSpecialPay = record.specialSalary !== undefined && record.specialSalary !== '' ? parseFloat(record.specialSalary) : '';
+                const actualNormalHours = formatActualInputVal(record.normalHours);
+                const actualSlcIndividual = formatActualInputVal(record.slcIndividualSalary);
+                const actualGroupFee = formatActualInputVal(record.specialSalary);
+                const actualOuting = formatActualInputVal(record.swpdOutingSalary);
+                const actualTimelessBase = formatActualInputVal(record.timelessBaseSalary);
 
-                const calcNormalPay = (actualNormalHours !== '' && !isNaN(actualNormalHours)) ? actualNormalHours * hRate : 0;
-                const calcSpecialPay = (actualSpecialPay !== '' && !isNaN(actualSpecialPay)) ? actualSpecialPay : 0;
-                const tutorActualTotal = calcNormalPay + calcSpecialPay;
-                grandTotalActualSalary += tutorActualTotal;
+                const calcNormalPay = parseActualNum(record.normalHours) * hRate;
+                const calcSlcIndividualPay = parseActualNum(record.slcIndividualSalary);
+                const calcGroupFeePay = parseActualNum(record.specialSalary);
+                const calcOutingPay = parseActualNum(record.swpdOutingSalary);
+                const calcTimelessBasePay = parseActualNum(record.timelessBaseSalary);
+                const tutorActualTotal = calcNormalPay + calcSlcIndividualPay + calcGroupFeePay + calcOutingPay + calcTimelessBasePay;
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${u.status === 'disabled' ? 'opacity-50 bg-slate-100' : ''}">
-                        <td class="p-3 font-bold text-slate-800 whitespace-nowrap">${u.name} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</td>
-                        <td class="p-3 font-mono text-indigo-700 font-semibold whitespace-nowrap">HK$ ${hRate}/hr</td>
-                        <td class="p-3 font-mono text-purple-700 font-semibold whitespace-nowrap">HK$ ${spRate}/次</td>
-                        <td class="p-3 text-center font-mono text-slate-600 whitespace-nowrap">${totalHours} hr / ${specialCount} 次</td>
-                        <td class="p-3 text-right font-mono font-bold text-slate-700 whitespace-nowrap">HK$ ${tutorBudgetSalary.toLocaleString()}</td>
-                        <td class="p-2 text-center bg-indigo-50/40 border-l">
+                        <td class="px-2 py-2 border-b border-slate-100 font-bold text-slate-800 whitespace-nowrap">${u.name} ${u.status === 'disabled' ? '<span class="text-[10px] bg-rose-100 text-rose-700 px-1 py-0.5 rounded ml-1 font-normal">已停用</span>' : ''}</td>
+                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-indigo-700 font-semibold whitespace-nowrap">HK$ ${hRate}/hr</td>
+                        <td class="px-2 py-2 border-b border-slate-100 font-mono text-purple-700 font-semibold whitespace-nowrap">HK$ ${spRate}/次</td>
+                        <td class="px-2 py-2 border-b border-slate-100 text-center font-mono text-slate-600 whitespace-nowrap">${totalHours} hr / ${specialCount} 次</td>
+                        <td class="px-2 py-2 border-b border-slate-100 text-right font-mono font-bold text-slate-700 whitespace-nowrap">HK$ ${tutorBudgetSalary.toLocaleString()}</td>
+                        <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-indigo-50/40 border-l">
                             <input type="number" step="0.5" min="0" placeholder="0"
                                 value="${actualNormalHours}"
                                 oninput="updateActualSalaryField('${tKey}', 'normalHours', this.value)"
-                                class="w-20 px-2 py-1 text-center font-mono font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                                class="w-16 px-1.5 py-1 text-center font-mono font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                         </td>
-                        <td id="actualNormalPay_${tKey}" class="p-3 text-right font-mono font-semibold text-indigo-700 bg-indigo-50/20 whitespace-nowrap">
+                        <td id="actualNormalPay_${tKey}" class="px-1.5 py-2 border-b border-slate-100 text-right font-mono font-semibold text-indigo-700 bg-indigo-50/20 whitespace-nowrap">
                             HK$ ${calcNormalPay.toLocaleString()}
                         </td>
-                        <td class="p-2 text-center bg-purple-50/40 border-l">
+                        <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-indigo-50/40">
                             <input type="number" step="1" min="0" placeholder="0"
-                                value="${actualSpecialPay}"
-                                oninput="updateActualSalaryField('${tKey}', 'specialSalary', this.value)"
-                                class="w-24 px-2 py-1 text-center font-mono font-bold text-purple-900 bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500">
+                                value="${actualSlcIndividual}"
+                                oninput="updateActualSalaryField('${tKey}', 'slcIndividualSalary', this.value)"
+                                class="w-20 px-1.5 py-1 text-center font-mono font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500">
                         </td>
-                        <td id="actualTotalPay_${tKey}" class="p-3 text-right font-mono font-black text-emerald-700 text-sm bg-emerald-50/40 border-l whitespace-nowrap">
+                        <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-purple-50/40 border-l">
+                            <input type="number" step="1" min="0" placeholder="0"
+                                value="${actualGroupFee}"
+                                oninput="updateActualSalaryField('${tKey}', 'specialSalary', this.value)"
+                                class="w-20 px-1.5 py-1 text-center font-mono font-bold text-purple-900 bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </td>
+                        <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-purple-50/40">
+                            <input type="number" step="1" min="0" placeholder="0"
+                                value="${actualOuting}"
+                                oninput="updateActualSalaryField('${tKey}', 'swpdOutingSalary', this.value)"
+                                class="w-20 px-1.5 py-1 text-center font-mono font-bold text-purple-900 bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </td>
+                        <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-amber-50/40 border-l">
+                            <input type="number" step="1" min="0" placeholder="0"
+                                value="${actualTimelessBase}"
+                                oninput="updateActualSalaryField('${tKey}', 'timelessBaseSalary', this.value)"
+                                class="w-20 px-1.5 py-1 text-center font-mono font-bold text-amber-900 bg-white border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-500">
+                        </td>
+                        <td id="actualTotalPay_${tKey}" class="px-2 py-2 border-b border-slate-100 text-right font-mono font-black text-emerald-700 text-sm bg-emerald-50/40 border-l whitespace-nowrap">
                             HK$ ${tutorActualTotal.toLocaleString()}
                         </td>
                     </tr>
@@ -1428,39 +1592,42 @@
             });
 
             document.getElementById('totalMonthlySalaryBudget').innerText = `HK$ ${grandTotalBudgetSalary.toLocaleString()}`;
-            document.getElementById('totalMonthlyActualSalary').innerText = `HK$ ${grandTotalActualSalary.toLocaleString()}`;
+            const footTotalBudgetEl = document.getElementById('footTotalBudget');
+            if (footTotalBudgetEl) footTotalBudgetEl.innerText = `HK$ ${grandTotalBudgetSalary.toLocaleString()}`;
+            updateSalarySummaries(monthKey);
             lucide.createIcons();
         }
 
         function updateActualSalaryField(tKey, field, rawVal) {
             const monthKey = getMonthKey(currentYear, currentMonth);
             if (!actualSalaries[monthKey]) actualSalaries[monthKey] = {};
-            if (!actualSalaries[monthKey][tKey]) actualSalaries[monthKey][tKey] = { normalHours: '', specialSalary: '' };
+            if (!actualSalaries[monthKey][tKey]) {
+                actualSalaries[monthKey][tKey] = {
+                    normalHours: '',
+                    slcIndividualSalary: '',
+                    specialSalary: '',
+                    swpdOutingSalary: '',
+                    timelessBaseSalary: ''
+                };
+            }
 
             actualSalaries[monthKey][tKey][field] = rawVal === '' ? '' : parseFloat(rawVal);
 
-            let grandTotalActual = 0;
-            const tutorKeys = Object.keys(users).filter(u => users[u].role === 'tutor');
+            const hRate = users[tKey].hourlyRate || 65;
+            const rec = actualSalaries[monthKey][tKey];
+            const normalPay = parseActualNum(rec.normalHours) * hRate;
+            const rowTotal = normalPay +
+                parseActualNum(rec.slcIndividualSalary) +
+                parseActualNum(rec.specialSalary) +
+                parseActualNum(rec.swpdOutingSalary) +
+                parseActualNum(rec.timelessBaseSalary);
 
-            tutorKeys.forEach(k => {
-                const hRate = users[k].hourlyRate || 65;
-                const rec = (actualSalaries[monthKey] && actualSalaries[monthKey][k]) || {};
-                const hrs = (rec.normalHours !== '' && rec.normalHours !== undefined && !isNaN(rec.normalHours)) ? parseFloat(rec.normalHours) : 0;
-                const spPay = (rec.specialSalary !== '' && rec.specialSalary !== undefined && !isNaN(rec.specialSalary)) ? parseFloat(rec.specialSalary) : 0;
+            const normalCell = document.getElementById(`actualNormalPay_${tKey}`);
+            const totalCell = document.getElementById(`actualTotalPay_${tKey}`);
+            if (normalCell) normalCell.innerText = `HK$ ${normalPay.toLocaleString()}`;
+            if (totalCell) totalCell.innerText = `HK$ ${rowTotal.toLocaleString()}`;
 
-                const normalPay = hrs * hRate;
-                const rowTotal = normalPay + spPay;
-                grandTotalActual += rowTotal;
-
-                if (k === tKey) {
-                    const normalCell = document.getElementById(`actualNormalPay_${k}`);
-                    const totalCell = document.getElementById(`actualTotalPay_${k}`);
-                    if (normalCell) normalCell.innerText = `HK$ ${normalPay.toLocaleString()}`;
-                    if (totalCell) totalCell.innerText = `HK$ ${rowTotal.toLocaleString()}`;
-                }
-            });
-
-            document.getElementById('totalMonthlyActualSalary').innerText = `HK$ ${grandTotalActual.toLocaleString()}`;
+            updateSalarySummaries(monthKey);
             saveToLocalStorage();
         }
 
@@ -1819,7 +1986,7 @@
             const tbody = document.getElementById('tutorManagementTable');
             if (!tbody) return;
             tbody.innerHTML = '';
-            Object.keys(users).filter(u => users[u].role === 'tutor').forEach(u => {
+            getSortedTutorKeys().forEach(u => {
                 const t = users[u];
                 const isDisabled = t.status === 'disabled';
                 tbody.innerHTML += `
