@@ -805,7 +805,7 @@
 
                     <label class="flex items-center space-x-2 bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 cursor-pointer text-xs text-emerald-900 font-semibold">
                         <input type="checkbox" id="adjApplyToCurrent" checked class="rounded text-emerald-600">
-                        <span>同時更新導師帳號顯示之目前薪金（全月薪金表將自動依「調整生效日期」起套用新薪金）</span>
+                        <span>同時更新導師帳號顯示之目前薪金（生效日為今日或之前將自動同步至現行薪金）</span>
                     </label>
 
                     <div class="flex justify-end space-x-3 pt-1">
@@ -1392,6 +1392,7 @@
             users = Object.assign({}, DEFAULT_USERS, importedData.users || {});
             users["admin"] = DEFAULT_USERS["admin"];
             Object.keys(users).forEach(k => { if (!users[k].status) users[k].status = 'active'; });
+            reconcileAllTutorsRates();
             submissions = importedData.submissions || {};
             daysConfig = importedData.daysConfig || {};
             customSlots = importedData.customSlots || {};
@@ -1915,6 +1916,9 @@
                     const localActual = localStorage.getItem('skylar_actual_salaries');
                     if (localActual) actualSalaries = JSON.parse(localActual);
                 }
+                if (typeof reconcileAllTutorsRates === 'function' && reconcileAllTutorsRates()) {
+                    saveToLocalStorage();
+                }
             } catch (e) {}
         }
 
@@ -2101,7 +2105,11 @@
                         Object.keys(users).forEach(k => {
                             if (!users[k].status) users[k].status = 'active';
                         });
+                        const reconciledFromHistory = reconcileAllTutorsRates();
                         saveToLocalStorage();
+                        if (reconciledFromHistory) {
+                            pushCurrentDataToCloud();
+                        }
                         if (getRestorePoints().length === 0) {
                             createRestorePoint('雲端載入基準快照', { force: true });
                         }
@@ -2113,6 +2121,9 @@
                 })
                 .catch(err => {
                     users["admin"] = DEFAULT_USERS["admin"];
+                    if (reconcileAllTutorsRates()) {
+                        saveToLocalStorage();
+                    }
                     cloudFetchCompleted = true;
                     if (getRestorePoints().length === 0) {
                         createRestorePoint('本地載入基準快照', { force: true });
@@ -2597,6 +2608,49 @@
             });
         }
 
+        function getLocalTodayDateKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function reconcileTutorRatesFromHistory(tKey) {
+            const t = users[tKey];
+            if (!t || t.role !== 'tutor' || !Array.isArray(t.salaryHistory) || t.salaryHistory.length === 0) {
+                return false;
+            }
+            const todayStr = getLocalTodayDateKey();
+            const history = getSortedSalaryHistory(tKey);
+            const activeHistory = history.filter(h => String(h.effectiveDate || '') <= todayStr);
+            if (activeHistory.length === 0) return false;
+
+            const effToday = getEffectiveRatesForDate(tKey, todayStr);
+            let changed = false;
+
+            if (Number(t.hourlyRate || 0) !== effToday.hourlyRate) { t.hourlyRate = effToday.hourlyRate; changed = true; }
+            if (Number(t.slcIndividualRate || 0) !== effToday.slcIndividualRate) { t.slcIndividualRate = effToday.slcIndividualRate; changed = true; }
+            if (Number(t.specialRate || 0) !== effToday.specialRate) { t.specialRate = effToday.specialRate; changed = true; }
+            if (Number(t.timelessBaseRate || 0) !== effToday.timelessBaseRate) { t.timelessBaseRate = effToday.timelessBaseRate; changed = true; }
+
+            activeHistory.forEach(item => {
+                if (!item.appliedToCurrent) {
+                    item.appliedToCurrent = true;
+                    changed = true;
+                }
+            });
+
+            return changed;
+        }
+
+        function reconcileAllTutorsRates() {
+            let anyChanged = false;
+            Object.keys(users).forEach(k => {
+                if (reconcileTutorRatesFromHistory(k)) {
+                    anyChanged = true;
+                }
+            });
+            return anyChanged;
+        }
+
         function resolveFieldRateAtDate(history, dateKey, newField, oldField, fallbackVal) {
             let matchedVal;
             for (let i = 0; i < history.length; i++) {
@@ -2842,6 +2896,9 @@
                 const calcTimelessBasePay = getEffectiveMonthlySalaryValue(record, 'timelessBaseSalary', monthEff.endTimelessBaseRate);
                 const tutorActualTotal = calcNormalPay + calcSlcIndividualPay + calcGroupFeePay + calcOutingPay + calcTimelessBasePay;
 
+                const slcSyncHintHtml = buildActualMonthlySyncHintHtml(tKey, 'slcIndividualSalary', record.slcIndividualSalary, hasManualSlcInd, monthEff.endSlcIndividualRate);
+                const timelessSyncHintHtml = buildActualMonthlySyncHintHtml(tKey, 'timelessBaseSalary', record.timelessBaseSalary, hasManualTimelessBase, monthEff.endTimelessBaseRate);
+
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${u.status === 'disabled' ? 'opacity-50 bg-slate-100' : ''}">
                         <td class="px-2 py-2 border-b border-slate-100 font-bold text-slate-800 whitespace-nowrap">
@@ -2862,11 +2919,12 @@
                             HK$ ${calcNormalPay.toLocaleString()}
                         </td>
                         <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-indigo-50/40">
-                            <input type="number" step="1" min="0" placeholder="0"
+                            <input type="number" step="1" min="0" placeholder="${!hasManualSlcInd && monthEff.endSlcIndividualRate > 0 ? monthEff.endSlcIndividualRate : '0'}"
                                 value="${actualSlcIndividual}"
                                 title="${!hasManualSlcInd && monthEff.endSlcIndividualRate > 0 ? '依調薪／薪金設定自動帶入' : ''}"
                                 oninput="updateActualSalaryField('${tKey}', 'slcIndividualSalary', this.value)"
                                 class="w-20 px-1.5 py-1 text-center font-mono font-bold text-indigo-900 bg-white border ${!hasManualSlcInd && monthEff.endSlcIndividualRate > 0 ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-indigo-200'} rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <div id="syncHint_slcIndividualSalary_${tKey}">${slcSyncHintHtml}</div>
                         </td>
                         <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-purple-50/40 border-l">
                             <input type="number" step="1" min="0" placeholder="0"
@@ -2881,11 +2939,12 @@
                                 class="w-20 px-1.5 py-1 text-center font-mono font-bold text-purple-900 bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500">
                         </td>
                         <td class="px-1.5 py-1.5 border-b border-slate-100 text-center bg-amber-50/40 border-l">
-                            <input type="number" step="1" min="0" placeholder="0"
+                            <input type="number" step="1" min="0" placeholder="${!hasManualTimelessBase && monthEff.endTimelessBaseRate > 0 ? monthEff.endTimelessBaseRate : '0'}"
                                 value="${actualTimelessBase}"
                                 title="${!hasManualTimelessBase && monthEff.endTimelessBaseRate > 0 ? '依調薪／薪金設定自動帶入' : ''}"
                                 oninput="updateActualSalaryField('${tKey}', 'timelessBaseSalary', this.value)"
                                 class="w-20 px-1.5 py-1 text-center font-mono font-bold text-amber-900 bg-white border ${!hasManualTimelessBase && monthEff.endTimelessBaseRate > 0 ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-amber-200'} rounded-lg focus:ring-2 focus:ring-amber-500">
+                            <div id="syncHint_timelessBaseSalary_${tKey}">${timelessSyncHintHtml}</div>
                         </td>
                         <td id="actualTotalPay_${tKey}" class="px-2 py-2 border-b border-slate-100 text-right font-mono font-black text-emerald-700 text-sm bg-emerald-50/40 border-l whitespace-nowrap">
                             HK$ ${tutorActualTotal.toLocaleString()}
@@ -2899,6 +2958,29 @@
             if (footTotalBudgetEl) footTotalBudgetEl.innerText = `HK$ ${grandTotalBudgetSalary.toLocaleString()}`;
             updateSalarySummaries(monthKey);
             lucide.createIcons();
+        }
+
+        function buildActualMonthlySyncHintHtml(tKey, field, manualVal, hasManual, effectiveRate) {
+            const effNum = Number(effectiveRate || 0);
+            const manNum = Number(manualVal || 0);
+            if (!hasManual || manNum === effNum || (effNum === 0 && manNum === 0)) {
+                return '';
+            }
+            const isTimeless = field === 'timelessBaseSalary';
+            const badgeStyle = isTimeless
+                ? 'text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300'
+                : 'text-indigo-800 bg-indigo-100 hover:bg-indigo-200 border border-indigo-300';
+            return `<button type="button" onclick="applyEffectiveRateToActualField('${escapeHtml(tKey)}', '${field}')" title="目前為先前手動輸入金額，點擊立即套用調薪／現行設定 HK$ ${effNum.toLocaleString()}" class="mt-1 inline-flex items-center space-x-1 text-[10px] font-bold ${badgeStyle} px-1.5 py-0.5 rounded whitespace-nowrap cursor-pointer transition"><span>設定 HK$ ${effNum.toLocaleString()}</span><span class="underline">套用</span></button>`;
+        }
+
+        function applyEffectiveRateToActualField(tKey, field) {
+            const monthKey = getMonthKey(currentYear, currentMonth);
+            if (!actualSalaries[monthKey]) actualSalaries[monthKey] = {};
+            if (!actualSalaries[monthKey][tKey]) return;
+            actualSalaries[monthKey][tKey][field] = '';
+            const tutorName = (users[tKey] && users[tKey].name) || tKey;
+            syncCloudData(`套用調薪設定至月結薪金 (${tutorName} · ${monthKey})`);
+            renderSalaryTab();
         }
 
         function updateActualSalaryField(tKey, field, rawVal) {
@@ -2930,6 +3012,15 @@
             const totalCell = document.getElementById(`actualTotalPay_${tKey}`);
             if (normalCell) normalCell.innerText = `HK$ ${normalPay.toLocaleString()}`;
             if (totalCell) totalCell.innerText = `HK$ ${rowTotal.toLocaleString()}`;
+
+            if (field === 'slcIndividualSalary' || field === 'timelessBaseSalary') {
+                const hintEl = document.getElementById(`syncHint_${field}_${tKey}`);
+                if (hintEl) {
+                    const hasManual = rec[field] !== undefined && rec[field] !== null && rec[field] !== '';
+                    const effVal = field === 'slcIndividualSalary' ? eff.endSlcIndividualRate : eff.endTimelessBaseRate;
+                    hintEl.innerHTML = buildActualMonthlySyncHintHtml(tKey, field, rec[field], hasManual, effVal);
+                }
+            }
 
             updateSalarySummaries(monthKey);
             saveToLocalStorage();
@@ -3312,10 +3403,16 @@
             if (!tbody) return;
             tbody.innerHTML = '';
             const sortedKeys = getSortedTutorKeys();
+            const todayStr = getLocalTodayDateKey();
             sortedKeys.forEach(u => {
                 const t = users[u];
                 const isDisabled = t.status === 'disabled';
                 const historyCount = Array.isArray(t.salaryHistory) ? t.salaryHistory.length : 0;
+                const effToday = getEffectiveRatesForDate(u, todayStr);
+                const dispHourly = effToday.hourlyRate;
+                const dispSlcInd = effToday.slcIndividualRate;
+                const dispSpecial = effToday.specialRate;
+                const dispTimeless = effToday.timelessBaseRate;
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50 ${isDisabled ? 'bg-slate-100 opacity-60' : ''}">
                         <td class="p-3 font-semibold text-slate-800 whitespace-nowrap">
@@ -3325,12 +3422,12 @@
                         <td class="p-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(u)}</td>
                         <td class="p-3">${escapeHtml(t.subjects || '-')}</td>
                         <td class="p-3 font-mono whitespace-nowrap">${escapeHtml(t.phone || '-')}</td>
-                        <td class="p-3 font-mono font-bold text-indigo-700 whitespace-nowrap">HK$ ${t.hourlyRate || 65}/hr</td>
-                        <td class="p-3 font-mono font-bold text-indigo-600 whitespace-nowrap">HK$ ${Number(t.slcIndividualRate || 0).toLocaleString()}</td>
-                        <td class="p-3 font-mono font-bold text-purple-700 whitespace-nowrap">HK$ ${t.specialRate || 100}/次</td>
-                        <td class="p-3 font-mono font-bold text-amber-700 whitespace-nowrap">HK$ ${Number(t.timelessBaseRate || 0).toLocaleString()}</td>
+                        <td class="p-3 font-mono font-bold text-indigo-700 whitespace-nowrap">HK$ ${dispHourly}/hr</td>
+                        <td class="p-3 font-mono font-bold text-indigo-600 whitespace-nowrap">HK$ ${Number(dispSlcInd || 0).toLocaleString()}</td>
+                        <td class="p-3 font-mono font-bold text-purple-700 whitespace-nowrap">HK$ ${dispSpecial}/次</td>
+                        <td class="p-3 font-mono font-bold text-amber-700 whitespace-nowrap">HK$ ${Number(dispTimeless || 0).toLocaleString()}</td>
                         <td class="p-3 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded text-xs font-bold ${isDisabled ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
+                            <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded text-xs font-bold ${isDisabled ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
                                 ${isDisabled ? '已停用' : '正常啟用'}
                             </span>
                         </td>
@@ -3398,11 +3495,19 @@
                 return;
             }
 
+            const todayStr = getLocalTodayDateKey();
             tbody.innerHTML = allRecords.map(rec => {
                 const oldSlcInd = Number(rec.oldSlcIndividualRate || 0);
                 const newSlcInd = Number(rec.newSlcIndividualRate !== undefined ? rec.newSlcIndividualRate : oldSlcInd);
                 const oldTimeless = Number(rec.oldTimelessBaseRate || 0);
                 const newTimeless = Number(rec.newTimelessBaseRate !== undefined ? rec.newTimelessBaseRate : oldTimeless);
+                const isFuture = String(rec.effectiveDate || '') > todayStr;
+                const statusBadgeClass = rec.appliedToCurrent
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (isFuture ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600');
+                const statusBadgeText = rec.appliedToCurrent
+                    ? '已同步至現行薪金'
+                    : (isFuture ? `將於 ${escapeHtml(rec.effectiveDate)} 生效` : '僅套用於生效日起月份');
                 return `
                 <tr class="hover:bg-slate-50">
                     <td class="p-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(rec.effectiveDate || '-')}</td>
@@ -3441,8 +3546,8 @@
                     <td class="p-3 text-slate-700">${escapeHtml(rec.reason || '-')}</td>
                     <td class="p-3 whitespace-nowrap">
                         <div>
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${rec.appliedToCurrent ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
-                                ${rec.appliedToCurrent ? '已同步至現行薪金' : '僅套用於生效日起月份'}
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${statusBadgeClass}">
+                                ${statusBadgeText}
                             </span>
                         </div>
                         <div class="text-[10px] text-slate-400 mt-0.5 font-mono">${escapeHtml(rec.createdAtDisplay || '')}</div>
@@ -3460,7 +3565,7 @@
             if (mode === 'monthStart') {
                 document.getElementById('adjEffectiveDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
             } else {
-                document.getElementById('adjEffectiveDate').value = now.toISOString().slice(0, 10);
+                document.getElementById('adjEffectiveDate').value = getLocalTodayDateKey();
             }
         }
 
@@ -3483,8 +3588,7 @@
 
             document.getElementById('editAdjustmentId').value = '';
             document.getElementById('adjSubmitBtn').innerText = '儲存薪金調整紀錄';
-            const todayStr = new Date().toISOString().slice(0, 10);
-            document.getElementById('adjEffectiveDate').value = todayStr;
+            document.getElementById('adjEffectiveDate').value = getLocalTodayDateKey();
             document.getElementById('adjReason').value = '';
             document.getElementById('adjApplyToCurrent').checked = true;
 
@@ -3537,10 +3641,11 @@
             const t = users[tKey];
             if (!t) return;
 
-            const currentHourly = Number(t.hourlyRate || 65);
-            const currentSlcIndividual = Number(t.slcIndividualRate || 0);
-            const currentSpecial = Number(t.specialRate || 100);
-            const currentTimelessBase = Number(t.timelessBaseRate || 0);
+            const effToday = getEffectiveRatesForDate(tKey, getLocalTodayDateKey());
+            const currentHourly = effToday.hourlyRate;
+            const currentSlcIndividual = effToday.slcIndividualRate;
+            const currentSpecial = effToday.specialRate;
+            const currentTimelessBase = effToday.timelessBaseRate;
 
             document.getElementById('adjCurrentHourlyLabel').innerText = `HK$ ${currentHourly}`;
             document.getElementById('adjCurrentSlcIndividualLabel').innerText = `HK$ ${currentSlcIndividual}`;
@@ -3551,7 +3656,7 @@
             document.getElementById('adjNewSpecialRate').value = currentSpecial;
             document.getElementById('adjNewTimelessBaseRate').value = currentTimelessBase;
 
-            updateAdjustmentDeltaPreview();
+            updateAdjustmentDeltaPreview(currentHourly, currentSpecial, currentSlcIndividual, currentTimelessBase);
             renderModalTutorAdjustmentHistory(tKey);
         }
 
@@ -3560,10 +3665,11 @@
             const t = users[tKey];
             if (!t) return;
 
-            const oldHourly = overrideOldHourly !== undefined ? Number(overrideOldHourly) : Number(t.hourlyRate || 65);
-            const oldSlcInd = overrideOldSlcInd !== undefined ? Number(overrideOldSlcInd) : Number(t.slcIndividualRate || 0);
-            const oldSpecial = overrideOldSpecial !== undefined ? Number(overrideOldSpecial) : Number(t.specialRate || 100);
-            const oldTimeless = overrideOldTimeless !== undefined ? Number(overrideOldTimeless) : Number(t.timelessBaseRate || 0);
+            const effToday = getEffectiveRatesForDate(tKey, getLocalTodayDateKey());
+            const oldHourly = overrideOldHourly !== undefined ? Number(overrideOldHourly) : effToday.hourlyRate;
+            const oldSlcInd = overrideOldSlcInd !== undefined ? Number(overrideOldSlcInd) : effToday.slcIndividualRate;
+            const oldSpecial = overrideOldSpecial !== undefined ? Number(overrideOldSpecial) : effToday.specialRate;
+            const oldTimeless = overrideOldTimeless !== undefined ? Number(overrideOldTimeless) : effToday.timelessBaseRate;
 
             const newHourly = parseFloat(document.getElementById('adjNewHourlyRate').value);
             const newSlcInd = parseFloat(document.getElementById('adjNewSlcIndividualRate').value);
@@ -3649,8 +3755,13 @@
                 return;
             }
 
+            const todayStr = getLocalTodayDateKey();
+            const isAlreadyEffective = String(effectiveDate || '') <= todayStr;
+            const effectiveApplyToCurrent = applyToCurrent || isAlreadyEffective;
+
             if (!Array.isArray(t.salaryHistory)) t.salaryHistory = [];
             const now = new Date();
+            const baselineEff = getEffectiveRatesForDate(tKey, todayStr);
 
             if (editAdjId) {
                 const idx = t.salaryHistory.findIndex(item => item.id === editAdjId);
@@ -3667,13 +3778,13 @@
                     t.salaryHistory[idx].newSpecialRate = newSpecialRate;
                     t.salaryHistory[idx].newTimelessBaseRate = newTimelessBaseRate;
                     t.salaryHistory[idx].reason = reason;
-                    t.salaryHistory[idx].appliedToCurrent = applyToCurrent;
+                    t.salaryHistory[idx].appliedToCurrent = effectiveApplyToCurrent;
                 }
             } else {
-                const oldHourlyRate = Number(t.hourlyRate || 65);
-                const oldSlcIndividualRate = Number(t.slcIndividualRate || 0);
-                const oldSpecialRate = Number(t.specialRate || 100);
-                const oldTimelessBaseRate = Number(t.timelessBaseRate || 0);
+                const oldHourlyRate = baselineEff.hourlyRate;
+                const oldSlcIndividualRate = baselineEff.slcIndividualRate;
+                const oldSpecialRate = baselineEff.specialRate;
+                const oldTimelessBaseRate = baselineEff.timelessBaseRate;
                 t.salaryHistory.push({
                     id: `adj_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                     effectiveDate: effectiveDate,
@@ -3686,17 +3797,42 @@
                     oldTimelessBaseRate: oldTimelessBaseRate,
                     newTimelessBaseRate: newTimelessBaseRate,
                     reason: reason,
-                    appliedToCurrent: applyToCurrent,
+                    appliedToCurrent: effectiveApplyToCurrent,
                     createdAt: now.toISOString(),
                     createdAtDisplay: now.toLocaleString('zh-HK', { hour12: false })
                 });
             }
 
-            if (applyToCurrent) {
+            if (isAlreadyEffective) {
+                reconcileTutorRatesFromHistory(tKey);
+            } else if (effectiveApplyToCurrent) {
                 t.hourlyRate = newHourlyRate;
                 t.slcIndividualRate = newSlcIndividualRate;
                 t.specialRate = newSpecialRate;
                 t.timelessBaseRate = newTimelessBaseRate;
+            }
+
+            const effMonthKey = String(effectiveDate || '').slice(0, 7);
+            if (effMonthKey) {
+                const mismatchedMonths = Object.keys(actualSalaries || {}).sort().filter(mKey => {
+                    if (mKey < effMonthKey || !actualSalaries[mKey] || !actualSalaries[mKey][tKey]) return false;
+                    const mRec = actualSalaries[mKey][tKey];
+                    const hasManSlc = mRec.slcIndividualSalary !== undefined && mRec.slcIndividualSalary !== null && mRec.slcIndividualSalary !== '';
+                    const hasManTimeless = mRec.timelessBaseSalary !== undefined && mRec.timelessBaseSalary !== null && mRec.timelessBaseSalary !== '';
+                    return (hasManSlc && Number(mRec.slcIndividualSalary) !== newSlcIndividualRate) ||
+                           (hasManTimeless && Number(mRec.timelessBaseSalary) !== newTimelessBaseRate);
+                });
+                if (mismatchedMonths.length > 0 && confirm(`系統偵測到 ${mismatchedMonths.join('、')} 的全月薪金表已有手動輸入金額，是否一併覆蓋並套用此次調薪設定？`)) {
+                    mismatchedMonths.forEach(mKey => {
+                        const mRec = actualSalaries[mKey][tKey];
+                        if (mRec.slcIndividualSalary !== undefined && mRec.slcIndividualSalary !== null && mRec.slcIndividualSalary !== '' && Number(mRec.slcIndividualSalary) !== newSlcIndividualRate) {
+                            mRec.slcIndividualSalary = '';
+                        }
+                        if (mRec.timelessBaseSalary !== undefined && mRec.timelessBaseSalary !== null && mRec.timelessBaseSalary !== '' && Number(mRec.timelessBaseSalary) !== newTimelessBaseRate) {
+                            mRec.timelessBaseSalary = '';
+                        }
+                    });
+                }
             }
 
             document.getElementById('editAdjustmentId').value = '';
@@ -3716,12 +3852,25 @@
             if (!t || !Array.isArray(t.salaryHistory)) return;
             if (!confirm(`確定要刪除 ${t.name} 的這筆薪金調整紀錄嗎？`)) return;
 
+            const removedRec = t.salaryHistory.find(item => item.id === adjId);
             t.salaryHistory = t.salaryHistory.filter(item => item.id !== adjId);
+
+            const todayStr = getLocalTodayDateKey();
+            const activeRemaining = t.salaryHistory.filter(item => String(item.effectiveDate || '') <= todayStr);
+            if (activeRemaining.length > 0) {
+                reconcileTutorRatesFromHistory(tKey);
+            } else if (removedRec && (String(removedRec.effectiveDate || '') <= todayStr || removedRec.appliedToCurrent)) {
+                if (removedRec.oldHourlyRate !== undefined) t.hourlyRate = Number(removedRec.oldHourlyRate);
+                if (removedRec.oldSlcIndividualRate !== undefined) t.slcIndividualRate = Number(removedRec.oldSlcIndividualRate);
+                if (removedRec.oldSpecialRate !== undefined) t.specialRate = Number(removedRec.oldSpecialRate);
+                if (removedRec.oldTimelessBaseRate !== undefined) t.timelessBaseRate = Number(removedRec.oldTimelessBaseRate);
+            }
+
             syncCloudData(`刪除薪金調整紀錄 (${t.name})`);
             renderTutorManagement();
             renderSalaryTab();
             if (!document.getElementById('salaryAdjustmentModal').classList.contains('hidden')) {
-                renderModalTutorAdjustmentHistory(tKey);
+                onAdjustmentTutorChange();
             }
         }
 
@@ -3743,6 +3892,7 @@
 
         function editTutor(u) {
             const t = users[u];
+            const effToday = getEffectiveRatesForDate(u, getLocalTodayDateKey());
             document.getElementById('editTutorKey').value = u;
             document.getElementById('tutorModalTitle').innerText = `修改導師資料與薪金 (${t.name})`;
             document.getElementById('modalTutorName').value = t.name;
@@ -3750,10 +3900,10 @@
             document.getElementById('modalTutorUser').value = u;
             document.getElementById('modalTutorUser').disabled = true;
             document.getElementById('modalTutorPhone').value = t.phone || '';
-            document.getElementById('modalTutorHourlyRate').value = t.hourlyRate || 65;
-            document.getElementById('modalTutorSlcIndividualRate').value = Number(t.slcIndividualRate || 0);
-            document.getElementById('modalTutorSpecialRate').value = t.specialRate || 100;
-            document.getElementById('modalTutorTimelessBaseRate').value = Number(t.timelessBaseRate || 0);
+            document.getElementById('modalTutorHourlyRate').value = effToday.hourlyRate;
+            document.getElementById('modalTutorSlcIndividualRate').value = effToday.slcIndividualRate;
+            document.getElementById('modalTutorSpecialRate').value = effToday.specialRate;
+            document.getElementById('modalTutorTimelessBaseRate').value = effToday.timelessBaseRate;
             document.getElementById('modalTutorPass').value = t.pass || '';
             document.getElementById('tutorModal').classList.remove('hidden');
         }
@@ -3774,6 +3924,15 @@
             const pass = document.getElementById('modalTutorPass').value.trim();
 
             if (editKey) {
+                const todayStr = getLocalTodayDateKey();
+                const prevEff = getEffectiveRatesForDate(editKey, todayStr);
+                const ratesChanged = (
+                    hourlyRate !== prevEff.hourlyRate ||
+                    slcIndividualRate !== prevEff.slcIndividualRate ||
+                    specialRate !== prevEff.specialRate ||
+                    timelessBaseRate !== prevEff.timelessBaseRate
+                );
+
                 users[editKey].name = name;
                 users[editKey].subjects = subjects;
                 users[editKey].phone = phone;
@@ -3782,6 +3941,26 @@
                 users[editKey].specialRate = specialRate;
                 users[editKey].timelessBaseRate = timelessBaseRate;
                 users[editKey].pass = pass;
+
+                if (ratesChanged && Array.isArray(users[editKey].salaryHistory) && users[editKey].salaryHistory.length > 0) {
+                    const now = new Date();
+                    users[editKey].salaryHistory.push({
+                        id: `adj_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                        effectiveDate: todayStr,
+                        oldHourlyRate: prevEff.hourlyRate,
+                        newHourlyRate: hourlyRate,
+                        oldSlcIndividualRate: prevEff.slcIndividualRate,
+                        newSlcIndividualRate: slcIndividualRate,
+                        oldSpecialRate: prevEff.specialRate,
+                        newSpecialRate: specialRate,
+                        oldTimelessBaseRate: prevEff.timelessBaseRate,
+                        newTimelessBaseRate: timelessBaseRate,
+                        reason: '於導師帳號管理直接更新薪金',
+                        appliedToCurrent: true,
+                        createdAt: now.toISOString(),
+                        createdAtDisplay: now.toLocaleString('zh-HK', { hour12: false })
+                    });
+                }
             } else {
                 if (users[u]) { alert('此帳號已存在！'); return; }
                 users[u] = { name, subjects, role: 'tutor', pass, phone, hourlyRate, slcIndividualRate, specialRate, timelessBaseRate, status: 'active', salaryHistory: [] };
