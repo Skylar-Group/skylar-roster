@@ -132,6 +132,72 @@
                 display: none !important;
             }
         }
+
+        /* Official Sign in with Google button style */
+        .gsi-material-button {
+            -moz-user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            -webkit-appearance: none;
+            background-color: #ffffff;
+            background-image: none;
+            border: 1px solid #747775;
+            -webkit-border-radius: 8px;
+            border-radius: 8px;
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+            color: #1f1f1f;
+            cursor: pointer;
+            font-family: 'Roboto', arial, sans-serif;
+            font-size: 13px;
+            height: 38px;
+            letter-spacing: 0.25px;
+            outline: none;
+            overflow: hidden;
+            padding: 0 14px;
+            position: relative;
+            text-align: center;
+            transition: background-color .218s, border-color .218s, box-shadow .218s;
+            vertical-align: middle;
+            white-space: nowrap;
+            width: auto;
+            max-width: 320px;
+            min-width: min-content;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gsi-material-button .gsi-material-button-icon {
+            height: 18px;
+            margin-right: 10px;
+            min-width: 18px;
+            width: 18px;
+        }
+        .gsi-material-button .gsi-material-button-content-wrapper {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            height: 100%;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+        .gsi-material-button .gsi-material-button-contents {
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .gsi-material-button:hover {
+            box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+            background-color: #f8fafc;
+        }
+        .gsi-material-button:disabled {
+            cursor: default;
+            background-color: #ffffff61;
+            border-color: #1f1f1f1f;
+            opacity: 0.6;
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
@@ -247,14 +313,13 @@
                 <div>
                     <span class="inline-block px-3 py-1 bg-amber-500/20 text-amber-300 rounded-full text-xs font-semibold mb-2 border border-amber-500/30">管理員控制台</span>
                     <h2 class="text-2xl font-bold">排班審批、薪金試算與帳號管理</h2>
-                    <p class="text-slate-300 text-sm mt-1">審批完畢後，系統自動計算導師薪金預算並可將更表匯出至 WhatsApp 或下載本地備份。</p>
+                    <p class="text-slate-300 text-sm mt-1">審批完畢後，系統自動計算導師薪金預算並可將更表匯出至 WhatsApp 或備份至 Google Drive。</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="downloadLocalBackup()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
-                        <i data-lucide="download" class="w-4 h-4"></i><span>下載備份檔</span>
-                    </button>
-                    <button onclick="triggerRestoreBackup()" class="bg-slate-700 hover:bg-slate-600 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow border border-slate-600">
-                        <i data-lucide="upload" class="w-4 h-4"></i><span>還原備份</span>
+                    <button onclick="openBackupRestoreModal()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span>還原點與 Google Drive 備份</span>
+                        <span id="restorePointCountBadge" class="bg-white/25 text-white text-[11px] px-1.5 py-0.5 rounded-full font-mono">0/10</span>
                     </button>
                     <input type="file" id="restoreBackupInput" accept=".json" class="hidden" onchange="handleRestoreBackup(event)">
                     <button onclick="forceSyncToCloud()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
@@ -266,6 +331,18 @@
                     <button onclick="openWhatsAppModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg text-sm transition flex items-center space-x-1.5 shadow">
                         <i data-lucide="send" class="w-4 h-4"></i><span>WhatsApp 發送更表圖片</span>
                     </button>
+                </div>
+            </div>
+
+            <!-- Google Drive Backup Notification Banner -->
+            <div id="autoBackupBanner" class="hidden bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-sky-900 shadow-sm no-print">
+                <div class="flex items-center space-x-2.5">
+                    <i data-lucide="hard-drive" class="w-4 h-4 text-sky-600 flex-shrink-0"></i>
+                    <span id="autoBackupBannerText" class="font-semibold"></span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="openBackupRestoreModal()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-semibold transition">管理 Google Drive 備份與還原點</button>
+                    <button type="button" onclick="dismissAutoBackupBanner()" class="p-1 text-sky-500 hover:text-sky-800"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
             </div>
 
@@ -757,6 +834,232 @@
         </div>
     </div>
 
+    <!-- MODAL: RESTORE POINTS & GOOGLE DRIVE ROLLING BACKUP (ADMIN) -->
+    <div id="backupRestorePointsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-start justify-center p-4 pt-6 pb-10 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-5 my-auto max-h-[92vh] flex flex-col">
+            <div class="flex justify-between items-center border-b pb-3 flex-shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+                        <i data-lucide="history" class="w-5 h-5 text-sky-600"></i>
+                        <span>最近 10 次操作還原點與 Google Drive 滾動備份</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">本機保留最近 10 次操作還原點（零空間佔用），Google Drive 以滾動覆蓋方式只保留最新 10 份備份。</p>
+                </div>
+                <button onclick="closeBackupRestoreModal()" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Inline Feedback / Confirmation Banner -->
+            <div id="restoreModalFeedback" class="hidden rounded-xl px-4 py-3 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 flex-shrink-0"></div>
+
+            <!-- Modal Sub-Tabs -->
+            <div class="flex space-x-2 border-b border-slate-200 flex-shrink-0">
+                <button type="button" id="backupTabBtnPoints" onclick="switchBackupModalTab('points')" class="px-4 py-2 text-xs font-bold border-b-2 border-sky-600 text-sky-700 flex items-center space-x-1.5">
+                    <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                    <span>最近 10 次操作還原點</span>
+                    <span id="restoreModalCountText" class="bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-full font-mono text-[10px]">0 / 10</span>
+                </button>
+                <button type="button" id="backupTabBtnDrive" onclick="switchBackupModalTab('drive')" class="px-4 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center space-x-1.5">
+                    <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+                    <span>Google Drive 雲端備份（最新 10 份）</span>
+                    <span id="driveFilesCountBadge" class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-mono text-[10px]">未連接</span>
+                </button>
+            </div>
+
+            <!-- Panel 1: 10 Local Operation Restore Points -->
+            <div id="backupPanelPoints" class="space-y-3 overflow-y-auto flex-grow pr-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <span class="text-slate-600">每次修改排班、薪金或導師設定都會自動建立還原點（不佔任何 Google 空間）。</span>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" onclick="triggerRestoreBackup()" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-lg font-semibold transition flex items-center space-x-1">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>匯入舊備份 (.json)</span>
+                        </button>
+                        <button type="button" onclick="createManualRestorePoint()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-semibold transition flex items-center space-x-1 shadow-sm">
+                            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                            <span>手動建立還原點</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="restorePointsListContainer" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <!-- Panel 2: Google Drive Rolling 10 Backups -->
+            <div id="backupPanelDrive" class="hidden space-y-4 overflow-y-auto flex-grow pr-1">
+                <!-- Google Sign-in & Status Card -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+                    <div id="driveAuthDisconnectedBox" class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="text-sm font-bold text-slate-800">連接 Google Drive 儲存備份</div>
+                            <p class="text-xs text-slate-600">登入 Google 後，即可將備份儲存至專屬資料夾「Skylar_Roster_Backups」，並只保留最新 10 份。</p>
+                        </div>
+                        <button type="button" id="googleSignInBtn" onclick="handleGoogleDriveSignIn()" class="gsi-material-button shadow-sm">
+                            <div class="gsi-material-button-state"></div>
+                            <div class="gsi-material-button-content-wrapper">
+                                <div class="gsi-material-button-icon">
+                                    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;">
+                                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                                        <path fill="none" d="M0 0h48v48H0z"></path>
+                                    </svg>
+                                </div>
+                                <span class="gsi-material-button-contents">Sign in with Google</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div id="driveAuthConnectedBox" class="hidden space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center space-x-2 text-xs">
+                                <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span>已連接 Google Drive</span>
+                                </span>
+                                <span id="driveConnectedUserEmail" class="font-semibold text-slate-700"></span>
+                            </div>
+                            <button type="button" onclick="handleGoogleDriveSignOut()" class="text-xs text-slate-500 hover:text-rose-600 font-semibold underline">中斷 Google 連接</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sky-200/70 text-xs">
+                            <div class="space-y-1">
+                                <label class="flex items-center space-x-2 cursor-pointer font-semibold text-slate-800">
+                                    <input type="checkbox" id="driveAutoBackupToggle" onchange="updateDriveBackupSettings()" class="rounded text-sky-600">
+                                    <span>啟用 Google Drive 自動備份（只在資料有變動時上傳）</span>
+                                </label>
+                                <div class="flex items-center space-x-3 text-slate-600 pl-6">
+                                    <span>週期：</span>
+                                    <select id="driveBackupIntervalSelect" onchange="updateDriveBackupSettings()" class="p-1 border rounded bg-white font-semibold">
+                                        <option value="1">每日一次</option>
+                                        <option value="7">每 7 天（每週）</option>
+                                        <option value="14">每 14 天</option>
+                                    </select>
+                                    <span>上限：固定最新 <strong class="text-sky-800">10 份</strong>（滾動覆蓋）</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="refreshGoogleDriveBackups()" class="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded-lg font-semibold transition flex items-center space-x-1">
+                                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                    <span>重新整理</span>
+                                </button>
+                                <button type="button" id="driveBackupNowBtn" onclick="backupNowToGoogleDrive()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold transition flex items-center space-x-1 shadow-sm">
+                                    <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                                    <span>立即備份至 Google Drive</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Confirmation Dialog inside Drive Panel (for mutations/deletes/restores) -->
+                <div id="driveConfirmDialogBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2.5 text-xs shadow-sm">
+                    <div class="font-bold text-amber-900 flex items-center space-x-1.5">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                        <span id="driveConfirmDialogTitle">請確認操作</span>
+                    </div>
+                    <p id="driveConfirmDialogDesc" class="text-amber-800 leading-relaxed whitespace-pre-line"></p>
+                    <div id="driveConfirmDialogButtons" class="flex flex-wrap justify-end gap-2 pt-1"></div>
+                </div>
+
+                <!-- Drive Backup Files List -->
+                <div id="driveBackupsListContainer" class="space-y-2 text-xs">
+                    <div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed">請先登入 Google 帳號以查看及管理 Google Drive 備份檔案。</div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-3 border-t flex-shrink-0">
+                <button type="button" onclick="closeBackupRestoreModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE AUTH MODULE FOR GOOGLE DRIVE -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+
+        const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
+        let cachedAccessToken = null;
+        let currentFirebaseUser = null;
+        let isSigningIn = false;
+        let authInstance = null;
+        let providerInstance = null;
+
+        async function initDriveFirebaseAuth() {
+            try {
+                const res = await fetch('/firebase-applet-config.json');
+                if (!res.ok) return;
+                const firebaseConfig = await res.json();
+                const app = initializeApp(firebaseConfig);
+                authInstance = getAuth(app);
+                providerInstance = new GoogleAuthProvider();
+                SCOPES.forEach(scope => providerInstance.addScope(scope));
+
+                onAuthStateChanged(authInstance, (user) => {
+                    currentFirebaseUser = user || null;
+                    if (user) {
+                        if (!cachedAccessToken && !isSigningIn) {
+                            cachedAccessToken = null;
+                        }
+                    } else {
+                        cachedAccessToken = null;
+                    }
+                    if (typeof window.onGoogleDriveAuthStateChanged === 'function') {
+                        window.onGoogleDriveAuthStateChanged(currentFirebaseUser, cachedAccessToken);
+                    }
+                });
+            } catch (err) {
+                console.error('Firebase Drive Auth init error:', err);
+            }
+        }
+
+        window.skylarDriveAuth = {
+            scopes: SCOPES,
+            getAccessToken: () => cachedAccessToken,
+            getUser: () => currentFirebaseUser,
+            needsAuth: () => !cachedAccessToken,
+            signIn: async () => {
+                if (!authInstance || !providerInstance) {
+                    throw new Error('Google Drive 認證尚未初始化完成，請稍後再試。');
+                }
+                isSigningIn = true;
+                try {
+                    const result = await signInWithPopup(authInstance, providerInstance);
+                    const credential = GoogleAuthProvider.credentialFromResult(result);
+                    if (!credential || !credential.accessToken) {
+                        throw new Error('未能取得 Google Drive 存取權杖，請重試。');
+                    }
+                    cachedAccessToken = credential.accessToken;
+                    currentFirebaseUser = result.user;
+                    if (typeof window.onGoogleDriveAuthStateChanged === 'function') {
+                        window.onGoogleDriveAuthStateChanged(currentFirebaseUser, cachedAccessToken);
+                    }
+                    return { user: result.user, accessToken: cachedAccessToken };
+                } finally {
+                    isSigningIn = false;
+                }
+            },
+            signOut: async () => {
+                cachedAccessToken = null;
+                currentFirebaseUser = null;
+                if (authInstance) {
+                    await signOut(authInstance);
+                }
+                if (typeof window.onGoogleDriveAuthStateChanged === 'function') {
+                    window.onGoogleDriveAuthStateChanged(null, null);
+                }
+            },
+            clearToken: () => {
+                cachedAccessToken = null;
+                if (typeof window.onGoogleDriveAuthStateChanged === 'function') {
+                    window.onGoogleDriveAuthStateChanged(currentFirebaseUser, null);
+                }
+            }
+        };
+
+        initDriveFirebaseAuth();
+    </script>
+
     <!-- SCRIPT LOGIC -->
     <script>
         const GOOGLE_APP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUtm7s-sRt2PPgbCoVu39HctBsNEIs9sl3MuOIwUFP1Ww-Odg-Eu57i5oj7-ETPHIj/exec';
@@ -832,6 +1135,720 @@
         let submissions = {};
         let actualSalaries = {};
 
+        const RESTORE_POINTS_KEY = 'skylar_restore_points_v1';
+        const MAX_RESTORE_POINTS = 10;
+        const DRIVE_BACKUP_CONFIG_KEY = 'skylar_drive_backup_config_v1';
+        const DRIVE_BACKUP_FOLDER_NAME = 'Skylar_Roster_Backups';
+        const DRIVE_MAX_BACKUPS = 10;
+        let cloudFetchCompleted = false;
+        let pendingConfirmRestoreId = null;
+        let activeBackupModalTab = 'points';
+        let cachedDriveFolderId = null;
+        let cachedDriveFiles = [];
+        let driveAutoCheckDone = false;
+
+        function getNormalizedSnapshotData() {
+            const clonedUsers = JSON.parse(JSON.stringify(users || {}));
+            clonedUsers["admin"] = JSON.parse(JSON.stringify(DEFAULT_USERS["admin"]));
+            return {
+                users: clonedUsers,
+                submissions: JSON.parse(JSON.stringify(submissions || {})),
+                daysConfig: JSON.parse(JSON.stringify(daysConfig || {})),
+                customSlots: JSON.parse(JSON.stringify(customSlots || {})),
+                actualSalaries: JSON.parse(JSON.stringify(actualSalaries || {}))
+            };
+        }
+
+        function computeDataFingerprint(dataObj) {
+            const str = JSON.stringify(dataObj || getNormalizedSnapshotData());
+            let hash = 2166136261;
+            for (let i = 0; i < str.length; i++) {
+                hash ^= str.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return `${(hash >>> 0).toString(16)}_${str.length}`;
+        }
+
+        function getRestorePoints() {
+            try {
+                const raw = localStorage.getItem(RESTORE_POINTS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveRestorePoints(points) {
+            const trimmed = Array.isArray(points) ? points.slice(0, MAX_RESTORE_POINTS) : [];
+            while (trimmed.length >= 0) {
+                try {
+                    localStorage.setItem(RESTORE_POINTS_KEY, JSON.stringify(trimmed));
+                    return true;
+                } catch (e) {
+                    if (trimmed.length === 0) return false;
+                    trimmed.pop();
+                }
+            }
+            return false;
+        }
+
+        function updateRestorePointsBadge() {
+            const badge = document.getElementById('restorePointCountBadge');
+            if (!badge) return;
+            const count = getRestorePoints().length;
+            badge.innerText = `${count}/${MAX_RESTORE_POINTS}`;
+        }
+
+        function createRestorePoint(actionLabel, options = {}) {
+            try {
+                const data = getNormalizedSnapshotData();
+                const hash = computeDataFingerprint(data);
+                const points = getRestorePoints();
+                if (!options.force && points.length > 0 && points[0].hash === hash) {
+                    updateRestorePointsBadge();
+                    return false;
+                }
+                const now = new Date();
+                const tutorKeys = Object.keys(data.users).filter(k => data.users[k] && data.users[k].role === 'tutor');
+                const snapshot = {
+                    id: `rp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    createdAt: now.toISOString(),
+                    createdAtDisplay: now.toLocaleString('zh-HK', { hour12: false }),
+                    actionLabel: actionLabel || '系統資料變更',
+                    actor: (currentUser && users[currentUser] && users[currentUser].name) ? users[currentUser].name : (currentUser || '系統'),
+                    hash: hash,
+                    stats: {
+                        tutorCount: tutorKeys.length,
+                        submissionDays: Object.keys(data.submissions || {}).length,
+                        actualMonths: Object.keys(data.actualSalaries || {}).length
+                    },
+                    data: data
+                };
+                points.unshift(snapshot);
+                saveRestorePoints(points.slice(0, MAX_RESTORE_POINTS));
+                updateRestorePointsBadge();
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function getDriveBackupConfig() {
+            const defaults = {
+                enabled: true,
+                intervalDays: 7,
+                lastDriveBackupAt: null,
+                lastDriveBackupHash: null
+            };
+            try {
+                const raw = localStorage.getItem(DRIVE_BACKUP_CONFIG_KEY);
+                return raw ? Object.assign({}, defaults, JSON.parse(raw)) : defaults;
+            } catch (e) {
+                return defaults;
+            }
+        }
+
+        function saveDriveBackupConfig(cfg) {
+            try {
+                localStorage.setItem(DRIVE_BACKUP_CONFIG_KEY, JSON.stringify(cfg));
+            } catch (e) {}
+        }
+
+        function showAutoBackupBanner(message) {
+            const banner = document.getElementById('autoBackupBanner');
+            const textEl = document.getElementById('autoBackupBannerText');
+            if (!banner || !textEl) return;
+            textEl.innerText = message;
+            banner.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function dismissAutoBackupBanner() {
+            const banner = document.getElementById('autoBackupBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function switchBackupModalTab(tab) {
+            activeBackupModalTab = tab;
+            const pPoints = document.getElementById('backupPanelPoints');
+            const pDrive = document.getElementById('backupPanelDrive');
+            const bPoints = document.getElementById('backupTabBtnPoints');
+            const bDrive = document.getElementById('backupTabBtnDrive');
+            if (pPoints) pPoints.classList.toggle('hidden', tab !== 'points');
+            if (pDrive) pDrive.classList.toggle('hidden', tab !== 'drive');
+            if (bPoints) bPoints.className = `px-4 py-2 text-xs font-bold border-b-2 ${tab === 'points' ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-700'} flex items-center space-x-1.5`;
+            if (bDrive) bDrive.className = `px-4 py-2 text-xs font-bold border-b-2 ${tab === 'drive' ? 'border-sky-600 text-sky-700' : 'border-transparent text-slate-500 hover:text-slate-700'} flex items-center space-x-1.5`;
+            hideDriveConfirmDialog();
+            if (tab === 'drive') {
+                updateDriveAuthUI();
+                if (window.skylarDriveAuth && window.skylarDriveAuth.getAccessToken()) {
+                    refreshGoogleDriveBackups();
+                }
+            }
+            lucide.createIcons();
+        }
+
+        function openBackupRestoreModal(initialTab) {
+            pendingConfirmRestoreId = null;
+            hideDriveConfirmDialog();
+            const feedback = document.getElementById('restoreModalFeedback');
+            if (feedback) feedback.classList.add('hidden');
+            renderBackupRestoreModal();
+            switchBackupModalTab(initialTab || 'points');
+            document.getElementById('backupRestorePointsModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBackupRestoreModal() {
+            pendingConfirmRestoreId = null;
+            hideDriveConfirmDialog();
+            document.getElementById('backupRestorePointsModal').classList.add('hidden');
+        }
+
+        function showRestoreModalFeedback(message, type) {
+            const el = document.getElementById('restoreModalFeedback');
+            if (!el) return;
+            el.className = `rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 flex-shrink-0 ${
+                type === 'success'
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : type === 'error'
+                        ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                        : 'bg-sky-50 text-sky-800 border border-sky-200'
+            }`;
+            el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            el.classList.remove('hidden');
+        }
+
+        function createManualRestorePoint() {
+            createRestorePoint('管理員手動建立還原點', { force: true });
+            renderBackupRestoreModal();
+            showRestoreModalFeedback('已手動建立最新還原點！', 'success');
+        }
+
+        function requestRestorePoint(pointId) {
+            pendingConfirmRestoreId = pointId;
+            renderBackupRestoreModal();
+        }
+
+        function cancelRestorePoint() {
+            pendingConfirmRestoreId = null;
+            renderBackupRestoreModal();
+        }
+
+        function applyRestoredData(importedData, label) {
+            users = Object.assign({}, DEFAULT_USERS, importedData.users || {});
+            users["admin"] = DEFAULT_USERS["admin"];
+            Object.keys(users).forEach(k => { if (!users[k].status) users[k].status = 'active'; });
+            submissions = importedData.submissions || {};
+            daysConfig = importedData.daysConfig || {};
+            customSlots = importedData.customSlots || {};
+            actualSalaries = importedData.actualSalaries || {};
+
+            saveToLocalStorage();
+            pushCurrentDataToCloud();
+            initTutorSelect();
+            renderWeeklyMatrix();
+            renderAdminDaysConfig();
+            renderSalaryTab();
+            renderTutorManagement();
+            updateRestorePointsBadge();
+            if (label) {
+                showRestoreModalFeedback(label, 'success');
+            }
+        }
+
+        function confirmRestoreFromPoint(pointId) {
+            const points = getRestorePoints();
+            const target = points.find(p => p.id === pointId);
+            if (!target || !target.data) return;
+
+            createRestorePoint('還原操作前自動保存', { force: true });
+            const imported = JSON.parse(JSON.stringify(target.data));
+            pendingConfirmRestoreId = null;
+            applyRestoredData(imported, `已成功還原至「${target.actionLabel} (${target.createdAtDisplay})」並同步更新！`);
+            renderBackupRestoreModal();
+        }
+
+        function renderBackupRestoreModal() {
+            const points = getRestorePoints();
+            const countTextEl = document.getElementById('restoreModalCountText');
+            if (countTextEl) countTextEl.innerText = `${points.length} / ${MAX_RESTORE_POINTS}`;
+            updateRestorePointsBadge();
+
+            const container = document.getElementById('restorePointsListContainer');
+            if (!container) return;
+
+            if (points.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed">暫無操作還原點。系統會在每次資料改動時自動建立（最多保留 10 個）。</div>`;
+                return;
+            }
+
+            container.innerHTML = points.map((p, idx) => {
+                const isConfirming = pendingConfirmRestoreId === p.id;
+                const stats = p.stats || {};
+                return `
+                    <div class="p-3 rounded-xl border ${idx === 0 ? 'border-sky-200 bg-sky-50/40' : 'border-slate-200 bg-white'} space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="space-y-0.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] ${idx === 0 ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-700'}">#${idx + 1}${idx === 0 ? ' 最新' : ''}</span>
+                                    <span class="font-bold text-slate-800">${escapeHtml(p.actionLabel)}</span>
+                                    <span class="text-slate-400">· 操作者：${escapeHtml(p.actor || '系統')}</span>
+                                </div>
+                                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-3 font-mono">
+                                    <span>${escapeHtml(p.createdAtDisplay || '')}</span>
+                                    <span>導師 ${stats.tutorCount ?? '-'} 位 · 報更 ${stats.submissionDays ?? 0} 日 · 確實薪金 ${stats.actualMonths ?? 0} 個月</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button type="button" onclick="requestRestorePoint('${escapeHtml(p.id)}')" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition">還原至此版本</button>
+                            </div>
+                        </div>
+                        ${isConfirming ? `
+                            <div class="bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-amber-900 font-semibold">確定要將全部資料還原至此版本嗎？（系統會先自動保存目前畫面為還原點）</span>
+                                <div class="flex items-center space-x-2">
+                                    <button type="button" onclick="cancelRestorePoint()" class="px-2.5 py-1 bg-white border border-slate-300 rounded text-slate-700 hover:bg-slate-50">取消</button>
+                                    <button type="button" onclick="confirmRestoreFromPoint('${escapeHtml(p.id)}')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded font-bold">確認還原</button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- GOOGLE DRIVE ROLLING 10 BACKUPS ---
+        window.onGoogleDriveAuthStateChanged = function(user, token) {
+            updateDriveAuthUI();
+            if (token && currentUser && users[currentUser] && users[currentUser].role === 'admin') {
+                if (activeBackupModalTab === 'drive') {
+                    refreshGoogleDriveBackups();
+                }
+                checkAndRunAutoDriveBackup();
+            }
+        };
+
+        function updateDriveAuthUI() {
+            const auth = window.skylarDriveAuth;
+            const hasToken = Boolean(auth && auth.getAccessToken());
+            const fbUser = auth ? auth.getUser() : null;
+
+            const disBox = document.getElementById('driveAuthDisconnectedBox');
+            const conBox = document.getElementById('driveAuthConnectedBox');
+            const emailEl = document.getElementById('driveConnectedUserEmail');
+            const badgeEl = document.getElementById('driveFilesCountBadge');
+
+            if (disBox) disBox.classList.toggle('hidden', hasToken);
+            if (conBox) conBox.classList.toggle('hidden', !hasToken);
+            if (emailEl) emailEl.innerText = (fbUser && fbUser.email) ? fbUser.email : '';
+
+            const cfg = getDriveBackupConfig();
+            const toggleEl = document.getElementById('driveAutoBackupToggle');
+            const intervalEl = document.getElementById('driveBackupIntervalSelect');
+            if (toggleEl) toggleEl.checked = Boolean(cfg.enabled);
+            if (intervalEl) intervalEl.value = String(cfg.intervalDays || 7);
+
+            if (badgeEl) {
+                if (!hasToken) {
+                    badgeEl.innerText = '未連接';
+                    badgeEl.className = 'bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full font-mono text-[10px]';
+                } else {
+                    badgeEl.innerText = `${cachedDriveFiles.length} / ${DRIVE_MAX_BACKUPS}`;
+                    badgeEl.className = 'bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full font-mono text-[10px]';
+                }
+            }
+
+            if (!hasToken) {
+                const listEl = document.getElementById('driveBackupsListContainer');
+                if (listEl) {
+                    listEl.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed">請先點擊上方「Sign in with Google」連接 Google Drive 備份。</div>`;
+                }
+            }
+        }
+
+        function updateDriveBackupSettings() {
+            const cfg = getDriveBackupConfig();
+            const toggleEl = document.getElementById('driveAutoBackupToggle');
+            const intervalEl = document.getElementById('driveBackupIntervalSelect');
+            if (toggleEl) cfg.enabled = toggleEl.checked;
+            if (intervalEl) cfg.intervalDays = Number(intervalEl.value) || 7;
+            saveDriveBackupConfig(cfg);
+        }
+
+        async function handleGoogleDriveSignIn() {
+            if (!window.skylarDriveAuth) {
+                showRestoreModalFeedback('Google Drive 模組尚未就緒，請稍候再試。', 'error');
+                return;
+            }
+            try {
+                await window.skylarDriveAuth.signIn();
+                showRestoreModalFeedback('已成功連接 Google Drive！', 'success');
+                await refreshGoogleDriveBackups();
+            } catch (err) {
+                showRestoreModalFeedback(`Google 登入失敗：${err.message || '已取消或發生錯誤'}`, 'error');
+            }
+        }
+
+        async function handleGoogleDriveSignOut() {
+            if (!window.skylarDriveAuth) return;
+            await window.skylarDriveAuth.signOut();
+            cachedDriveFolderId = null;
+            cachedDriveFiles = [];
+            hideDriveConfirmDialog();
+            updateDriveAuthUI();
+            showRestoreModalFeedback('已中斷 Google Drive 連接。', 'info');
+        }
+
+        async function driveApiFetch(url, options = {}) {
+            const token = window.skylarDriveAuth ? window.skylarDriveAuth.getAccessToken() : null;
+            if (!token) {
+                throw new Error('AUTH_REQUIRED');
+            }
+            const headers = Object.assign({}, options.headers || {}, {
+                'Authorization': `Bearer ${token}`
+            });
+            const res = await fetch(url, Object.assign({}, options, { headers }));
+            if (res.status === 401) {
+                window.skylarDriveAuth.clearToken();
+                throw new Error('AUTH_REQUIRED');
+            }
+            return res;
+        }
+
+        async function ensureDriveBackupFolder() {
+            if (cachedDriveFolderId) return cachedDriveFolderId;
+            const q = encodeURIComponent(`name='${DRIVE_BACKUP_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+            const searchRes = await driveApiFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`);
+            if (!searchRes.ok) throw new Error('無法搜尋 Google Drive 資料夾');
+            const searchData = await searchRes.json();
+            if (searchData.files && searchData.files.length > 0) {
+                cachedDriveFolderId = searchData.files[0].id;
+                return cachedDriveFolderId;
+            }
+            const createRes = await driveApiFetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: DRIVE_BACKUP_FOLDER_NAME,
+                    mimeType: 'application/vnd.google-apps.folder'
+                })
+            });
+            if (!createRes.ok) throw new Error('無法在 Google Drive 建立備份資料夾');
+            const created = await createRes.json();
+            cachedDriveFolderId = created.id;
+            return cachedDriveFolderId;
+        }
+
+        async function listDriveBackupFiles() {
+            const folderId = await ensureDriveBackupFolder();
+            const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+            const res = await driveApiFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=50&fields=files(id,name,createdTime,size,description)`);
+            if (!res.ok) throw new Error('無法讀取 Google Drive 備份列表');
+            const data = await res.json();
+            cachedDriveFiles = Array.isArray(data.files) ? data.files : [];
+            return cachedDriveFiles;
+        }
+
+        async function uploadBackupFileToDrive(actionLabel) {
+            const folderId = await ensureDriveBackupFolder();
+            const data = getNormalizedSnapshotData();
+            const payload = {
+                backupVersion: "2.0",
+                exportedAt: new Date().toLocaleString('zh-HK', { hour12: false }),
+                label: actionLabel || 'Skylar 系統雲端備份',
+                users: data.users,
+                submissions: data.submissions,
+                daysConfig: data.daysConfig,
+                customSlots: data.customSlots,
+                actualSalaries: data.actualSalaries
+            };
+            const now = new Date();
+            const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+            const filename = `Skylar_Backup_${stamp}.json`;
+            const boundary = '-------SkylarDriveBackupBoundary' + Date.now();
+            const metadata = {
+                name: filename,
+                parents: [folderId],
+                mimeType: 'application/json',
+                description: actionLabel || 'Skylar 系統備份'
+            };
+            const multipartBody =
+                `--${boundary}\r\n` +
+                `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                `${JSON.stringify(metadata)}\r\n` +
+                `--${boundary}\r\n` +
+                `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                `${JSON.stringify(payload, null, 2)}\r\n` +
+                `--${boundary}--`;
+
+            const res = await driveApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,createdTime,size,description', {
+                method: 'POST',
+                headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+                body: multipartBody
+            });
+            if (!res.ok) throw new Error('上傳備份至 Google Drive 失敗');
+            const createdFile = await res.json();
+
+            const cfg = getDriveBackupConfig();
+            cfg.lastDriveBackupAt = now.toISOString();
+            cfg.lastDriveBackupHash = computeDataFingerprint(data);
+            saveDriveBackupConfig(cfg);
+            return createdFile;
+        }
+
+        function hideDriveConfirmDialog() {
+            const box = document.getElementById('driveConfirmDialogBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function showDriveConfirmDialog(title, desc, buttonsHtml) {
+            const box = document.getElementById('driveConfirmDialogBox');
+            const titleEl = document.getElementById('driveConfirmDialogTitle');
+            const descEl = document.getElementById('driveConfirmDialogDesc');
+            const btnsEl = document.getElementById('driveConfirmDialogButtons');
+            if (!box || !titleEl || !descEl || !btnsEl) return;
+            titleEl.innerText = title;
+            descEl.innerText = desc;
+            btnsEl.innerHTML = buttonsHtml;
+            box.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function refreshGoogleDriveBackups() {
+            const listEl = document.getElementById('driveBackupsListContainer');
+            if (listEl) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-500 bg-slate-50 rounded-xl border">正在讀取 Google Drive 備份檔案...</div>`;
+            }
+            try {
+                await listDriveBackupFiles();
+                updateDriveAuthUI();
+                renderGoogleDriveBackupsList();
+            } catch (err) {
+                updateDriveAuthUI();
+                if (err.message === 'AUTH_REQUIRED') {
+                    showRestoreModalFeedback('Google 授權已過期，請重新點擊「Sign in with Google」。', 'error');
+                } else {
+                    if (listEl) listEl.innerHTML = `<div class="p-6 text-center text-rose-600 bg-rose-50 rounded-xl border border-rose-200">${escapeHtml(err.message || '讀取失敗')}</div>`;
+                }
+            }
+        }
+
+        function renderGoogleDriveBackupsList() {
+            const listEl = document.getElementById('driveBackupsListContainer');
+            if (!listEl) return;
+
+            if (cachedDriveFiles.length === 0) {
+                listEl.innerHTML = `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed">Google Drive 資料夾「${DRIVE_BACKUP_FOLDER_NAME}」暫無備份，可點擊上方「立即備份至 Google Drive」。</div>`;
+                return;
+            }
+
+            let excessNotice = '';
+            if (cachedDriveFiles.length > DRIVE_MAX_BACKUPS) {
+                const excessCount = cachedDriveFiles.length - DRIVE_MAX_BACKUPS;
+                excessNotice = `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-amber-900 font-semibold">目前 Google Drive 共有 ${cachedDriveFiles.length} 份備份，超過滾動上限 ${DRIVE_MAX_BACKUPS} 份。</span>
+                        <button type="button" onclick="promptCleanupExcessDriveBackups()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg font-bold transition">清理最舊的 ${excessCount} 份備份</button>
+                    </div>
+                `;
+            }
+
+            listEl.innerHTML = excessNotice + cachedDriveFiles.map((f, idx) => {
+                const sizeKb = f.size ? `${(Number(f.size) / 1024).toFixed(1)} KB` : '-';
+                const timeStr = f.createdTime ? new Date(f.createdTime).toLocaleString('zh-HK', { hour12: false }) : '-';
+                const isExcess = idx >= DRIVE_MAX_BACKUPS;
+                return `
+                    <div class="p-3 rounded-xl border ${idx === 0 ? 'border-emerald-200 bg-emerald-50/30' : (isExcess ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200 bg-white')} flex flex-wrap items-center justify-between gap-2">
+                        <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-1.5 py-0.5 rounded font-mono font-bold text-[10px] ${idx === 0 ? 'bg-emerald-600 text-white' : (isExcess ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700')}">#${idx + 1}${idx === 0 ? ' 最新' : (isExcess ? ' 待清理' : '')}</span>
+                                <span class="font-mono font-bold text-slate-800">${escapeHtml(f.name)}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-3">
+                                <span class="font-mono">${escapeHtml(timeStr)}</span>
+                                <span class="font-mono">${escapeHtml(sizeKb)}</span>
+                                ${f.description ? `<span>備註：${escapeHtml(f.description)}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button type="button" onclick="promptRestoreDriveFile('${escapeHtml(f.id)}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition">還原此備份</button>
+                            <button type="button" onclick="promptDeleteDriveFile('${escapeHtml(f.id)}')" class="px-2.5 py-1 border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-lg font-semibold transition">刪除</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function backupNowToGoogleDrive() {
+            if (!window.skylarDriveAuth || !window.skylarDriveAuth.getAccessToken()) {
+                showRestoreModalFeedback('請先點擊「Sign in with Google」連接帳號。', 'error');
+                return;
+            }
+            try {
+                await listDriveBackupFiles();
+                if (cachedDriveFiles.length >= DRIVE_MAX_BACKUPS) {
+                    const excessFiles = cachedDriveFiles.slice(DRIVE_MAX_BACKUPS - 1);
+                    const fileNames = excessFiles.map(f => `• ${f.name}`).join('\n');
+                    showDriveConfirmDialog(
+                        '確認上傳並滾動清理舊備份',
+                        `Google Drive 目前已有 ${cachedDriveFiles.length} 份備份。\n上傳新備份後，需要刪除以下 ${excessFiles.length} 份最舊的備份，以維持只保留最新 ${DRIVE_MAX_BACKUPS} 份：\n${fileNames}`,
+                        `
+                            <button type="button" onclick="hideDriveConfirmDialog()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold">取消</button>
+                            <button type="button" onclick="executeDriveBackupUpload(false)" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold">僅上傳新備份</button>
+                            <button type="button" onclick="executeDriveBackupUpload(true)" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold">確認上傳並刪除舊檔</button>
+                        `
+                    );
+                    return;
+                }
+                await executeDriveBackupUpload(false);
+            } catch (err) {
+                showRestoreModalFeedback(`Google Drive 操作失敗：${err.message || '未知錯誤'}`, 'error');
+            }
+        }
+
+        async function executeDriveBackupUpload(deleteExcessOld) {
+            hideDriveConfirmDialog();
+            showRestoreModalFeedback('正在上傳最新備份至 Google Drive...', 'info');
+            try {
+                const uploaded = await uploadBackupFileToDrive('管理員手動備份至 Google Drive');
+                if (deleteExcessOld) {
+                    const latestFiles = await listDriveBackupFiles();
+                    const toDelete = latestFiles.slice(DRIVE_MAX_BACKUPS);
+                    for (const oldFile of toDelete) {
+                        await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${oldFile.id}`, { method: 'DELETE' });
+                    }
+                }
+                await refreshGoogleDriveBackups();
+                showRestoreModalFeedback(`已成功備份至 Google Drive（${uploaded.name}）！目前保留 ${cachedDriveFiles.length} 份。`, 'success');
+            } catch (err) {
+                showRestoreModalFeedback(`備份失敗：${err.message || '請檢查 Google 授權'}`, 'error');
+            }
+        }
+
+        function promptCleanupExcessDriveBackups() {
+            const excessFiles = cachedDriveFiles.slice(DRIVE_MAX_BACKUPS);
+            if (excessFiles.length === 0) return;
+            const fileNames = excessFiles.map(f => `• ${f.name}`).join('\n');
+            showDriveConfirmDialog(
+                `確認刪除 ${excessFiles.length} 份舊備份`,
+                `確定要從 Google Drive 刪除以下 ${excessFiles.length} 份較舊的備份，只保留最新 ${DRIVE_MAX_BACKUPS} 份嗎？此操作無法復原。\n${fileNames}`,
+                `
+                    <button type="button" onclick="hideDriveConfirmDialog()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold">取消</button>
+                    <button type="button" onclick="executeCleanupExcessDriveBackups()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold">確認刪除 ${excessFiles.length} 份舊檔</button>
+                `
+            );
+        }
+
+        async function executeCleanupExcessDriveBackups() {
+            hideDriveConfirmDialog();
+            const excessFiles = cachedDriveFiles.slice(DRIVE_MAX_BACKUPS);
+            if (excessFiles.length === 0) return;
+            showRestoreModalFeedback(`正在清理 ${excessFiles.length} 份舊備份...`, 'info');
+            try {
+                for (const f of excessFiles) {
+                    await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, { method: 'DELETE' });
+                }
+                await refreshGoogleDriveBackups();
+                showRestoreModalFeedback(`已清理 ${excessFiles.length} 份舊備份，Google Drive 現保留最新 ${cachedDriveFiles.length} 份。`, 'success');
+            } catch (err) {
+                showRestoreModalFeedback(`清理失敗：${err.message || '請重試'}`, 'error');
+            }
+        }
+
+        function promptDeleteDriveFile(fileId) {
+            const target = cachedDriveFiles.find(f => f.id === fileId);
+            if (!target) return;
+            showDriveConfirmDialog(
+                '確認刪除 Google Drive 備份檔案',
+                `確定要從 Google Drive 刪除備份檔案「${target.name}」嗎？刪除後將無法從雲端資料夾復原。`,
+                `
+                    <button type="button" onclick="hideDriveConfirmDialog()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold">取消</button>
+                    <button type="button" onclick="executeDeleteDriveFile('${escapeHtml(target.id)}')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold">確認刪除</button>
+                `
+            );
+        }
+
+        async function executeDeleteDriveFile(fileId) {
+            hideDriveConfirmDialog();
+            try {
+                const res = await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error('刪除檔案失敗');
+                await refreshGoogleDriveBackups();
+                showRestoreModalFeedback('已從 Google Drive 刪除該備份檔案。', 'success');
+            } catch (err) {
+                showRestoreModalFeedback(`刪除失敗：${err.message || '請重試'}`, 'error');
+            }
+        }
+
+        function promptRestoreDriveFile(fileId) {
+            const target = cachedDriveFiles.find(f => f.id === fileId);
+            if (!target) return;
+            showDriveConfirmDialog(
+                '確認從 Google Drive 還原資料',
+                `確定要以 Google Drive 備份「${target.name}」覆蓋目前系統的所有導師、排班及薪金資料嗎？\n（還原前系統會自動於本機建立操作還原點）`,
+                `
+                    <button type="button" onclick="hideDriveConfirmDialog()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-semibold">取消</button>
+                    <button type="button" onclick="executeRestoreDriveFile('${escapeHtml(target.id)}', '${escapeHtml(target.name)}')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">確認還原</button>
+                `
+            );
+        }
+
+        async function executeRestoreDriveFile(fileId, fileName) {
+            hideDriveConfirmDialog();
+            showRestoreModalFeedback(`正在從 Google Drive 讀取「${fileName}」...`, 'info');
+            try {
+                const res = await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
+                if (!res.ok) throw new Error('讀取備份內容失敗');
+                const imported = await res.json();
+                if (!imported || typeof imported !== 'object' || (!imported.users && !imported.submissions)) {
+                    throw new Error('備份檔案格式不正確');
+                }
+                createRestorePoint('從 Google Drive 還原前自動保存', { force: true });
+                applyRestoredData(imported, `已成功從 Google Drive「${fileName}」還原全部資料！`);
+                createRestorePoint(`已還原 Google Drive 備份 (${fileName})`, { force: true });
+                renderBackupRestoreModal();
+            } catch (err) {
+                showRestoreModalFeedback(`還原失敗：${err.message || '請重試'}`, 'error');
+            }
+        }
+
+        async function checkAndRunAutoDriveBackup() {
+            if (driveAutoCheckDone) return;
+            if (!currentUser || !users[currentUser] || users[currentUser].role !== 'admin') return;
+            if (!window.skylarDriveAuth || !window.skylarDriveAuth.getAccessToken()) return;
+            driveAutoCheckDone = true;
+
+            const cfg = getDriveBackupConfig();
+            if (!cfg.enabled) return;
+
+            const nowMs = Date.now();
+            const intervalDays = Number(cfg.intervalDays) || 7;
+            const intervalMs = intervalDays * 86400000;
+            if (cfg.lastDriveBackupAt) {
+                const lastMs = new Date(cfg.lastDriveBackupAt).getTime();
+                if (!isNaN(lastMs) && (nowMs - lastMs) < intervalMs) return;
+            }
+
+            const currentHash = computeDataFingerprint();
+            if (cfg.lastDriveBackupHash && cfg.lastDriveBackupHash === currentHash) {
+                cfg.lastDriveBackupAt = new Date().toISOString();
+                saveDriveBackupConfig(cfg);
+                return;
+            }
+
+            try {
+                const existingFiles = await listDriveBackupFiles();
+                const uploaded = await uploadBackupFileToDrive(`系統定期自動備份 (每 ${intervalDays} 天)`);
+                if (existingFiles.length >= DRIVE_MAX_BACKUPS) {
+                    showAutoBackupBanner(`已自動備份最新檔案至 Google Drive（${uploaded.name}）。目前共 ${existingFiles.length + 1} 份，請打開「管理 Google Drive 備份」確認清理最舊的 ${existingFiles.length + 1 - DRIVE_MAX_BACKUPS} 份備份以維持 10 份上限。`);
+                } else {
+                    showAutoBackupBanner(`已自動將最新備份儲存至 Google Drive（${uploaded.name}），目前共 ${existingFiles.length + 1} / ${DRIVE_MAX_BACKUPS} 份。`);
+                }
+            } catch (e) {}
+        }
+
         function loadFromLocalStorage() {
             try {
                 const localBackup = localStorage.getItem('skylar_system_full_backup');
@@ -869,6 +1886,7 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
+            updateRestorePointsBadge();
             fetchHKHolidays();
             fetchCloudData();
         });
@@ -897,30 +1915,7 @@
             document.body.classList.remove('print-only-approved', 'print-only-pending');
         });
 
-        // --- 網站直接下載本地備份 & 還原備份功能 ---
-        function downloadLocalBackup() {
-            users["admin"] = DEFAULT_USERS["admin"];
-            const backupPayload = {
-                backupVersion: "2.0",
-                exportedAt: new Date().toLocaleString('zh-HK'),
-                users: users,
-                submissions: submissions,
-                daysConfig: daysConfig,
-                customSlots: customSlots,
-                actualSalaries: actualSalaries
-            };
-            const jsonStr = JSON.stringify(backupPayload, null, 2);
-            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-            a.href = url;
-            a.download = `Skylar_Backup_${dateTag}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
+        // --- 匯入舊備份檔案 (.json) 還原功能 ---
 
         function triggerRestoreBackup() {
             document.getElementById('restoreBackupInput').click();
@@ -943,6 +1938,8 @@
                         return;
                     }
 
+                    createRestorePoint('還原備份檔案前自動保存', { force: true });
+
                     if (imported.users) {
                         users = Object.assign({}, DEFAULT_USERS, imported.users);
                         users["admin"] = DEFAULT_USERS["admin"];
@@ -953,7 +1950,9 @@
                     if (imported.customSlots) customSlots = imported.customSlots;
                     if (imported.actualSalaries) actualSalaries = imported.actualSalaries;
 
+                    createRestorePoint(`已還原本地備份 (${file.name})`, { force: true });
                     saveToLocalStorage();
+                    pushCurrentDataToCloud();
                     initTutorSelect();
                     renderWeeklyMatrix();
                     renderAdminDaysConfig();
@@ -1051,25 +2050,32 @@
                             if (!users[k].status) users[k].status = 'active';
                         });
                         saveToLocalStorage();
+                        if (getRestorePoints().length === 0) {
+                            createRestorePoint('雲端載入基準快照', { force: true });
+                        }
                     }
                     users["admin"] = DEFAULT_USERS["admin"];
+                    cloudFetchCompleted = true;
                     checkLoginState();
+                    checkAndRunAutoDriveBackup();
                 })
                 .catch(err => {
                     users["admin"] = DEFAULT_USERS["admin"];
+                    cloudFetchCompleted = true;
+                    if (getRestorePoints().length === 0) {
+                        createRestorePoint('本地載入基準快照', { force: true });
+                    }
                     checkLoginState();
+                    checkAndRunAutoDriveBackup();
                 });
         }
 
         function forceSyncToCloud() {
-            syncCloudData();
-            alert("已儲存至本地快取並嘗試同步至雲端！（建議同時按「下載備份檔」保存一份 .json 檔案至電腦）");
+            syncCloudData('手動同步雲端資料');
+            alert("已儲存至本地快取並嘗試同步至雲端！（如需雲端備份存檔，可按「還原點與 Google Drive 備份」）");
         }
 
-        function syncCloudData() {
-            users["admin"] = DEFAULT_USERS["admin"];
-            saveToLocalStorage();
-            
+        function pushCurrentDataToCloud() {
             const payload = {
                 type: 'saveAll',
                 users: users,
@@ -1084,6 +2090,13 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             }).catch(() => {});
+        }
+
+        function syncCloudData(actionLabel) {
+            users["admin"] = DEFAULT_USERS["admin"];
+            saveToLocalStorage();
+            createRestorePoint(actionLabel || '系統資料更新');
+            pushCurrentDataToCloud();
         }
 
         function checkLoginState() {
@@ -1137,6 +2150,10 @@
                 document.getElementById('tutorSection').classList.add('hidden');
                 initTutorSelect();
                 switchAdminTab('matrix');
+                updateRestorePointsBadge();
+                if (cloudFetchCompleted) {
+                    checkAndRunAutoDriveBackup();
+                }
             } else {
                 document.getElementById('tutorSection').classList.remove('hidden');
                 document.getElementById('adminSection').classList.add('hidden');
@@ -1151,11 +2168,12 @@
         }
 
         function clearAllData() {
-            if (confirm("確定要清空所有排班資料嗎？（建議先按「下載備份檔」備份）")) {
+            if (confirm("確定要清空所有排班資料嗎？（系統會先自動建立清空前還原點）")) {
+                createRestorePoint('清空排班前自動保存', { force: true });
                 submissions = {};
-                syncCloudData();
+                syncCloudData('已清空所有排班資料');
                 renderWeeklyMatrix();
-                alert("已清空！");
+                alert("已清空！（如需恢復可點擊「還原點與自動備份」還原清空前版本）");
             }
         }
 
@@ -1307,12 +2325,12 @@
         function requestLeave(dateKey, slot) {
             if (confirm(`確定申請請假？`)) {
                 submissions[dateKey][currentUser][slot] = 'leave_pending';
-                syncCloudData();
+                syncCloudData(`導師請假申請 (${dateKey})`);
                 renderTutorCalendar();
             }
         }
 
-        function saveTutorAvailability() { syncCloudData(); alert('報更成功儲存！'); }
+        function saveTutorAvailability() { syncCloudData('導師提交／更新報更'); alert('報更成功儲存！'); }
         function notifyAdminViaWA() {
             saveTutorAvailability();
             window.open(`https://api.whatsapp.com/send?phone=85270712040&text=${encodeURIComponent('【Skylar 導師報更通知】已完成報更，請 Admin 審批。')}`, '_blank');
@@ -1342,7 +2360,7 @@
             }
 
             users[currentUser].pass = newPass;
-            syncCloudData();
+            syncCloudData('導師修改登入密碼');
             closeChangeMyPasswordModal();
             alert('密碼修改成功！下次登入請使用新密碼。');
         }
@@ -1830,7 +2848,7 @@
         }
 
         function saveActualSalaries() {
-            syncCloudData();
+            syncCloudData(`儲存 ${currentYear}年${currentMonth + 1}月 確實薪金`);
             alert(`${currentYear}年 ${currentMonth + 1}月 確實上班時數及支薪紀錄已儲存！`);
         }
 
@@ -1938,7 +2956,7 @@
             if (!submissions[dateKey][tKey]) submissions[dateKey][tKey] = {};
             submissions[dateKey][tKey][slot] = 'approved';
             
-            syncCloudData();
+            syncCloudData(`核准派更 (${users[tKey]?.name || tKey} · ${dateKey})`);
             openDispatchModal(dateKey);
         }
 
@@ -1947,7 +2965,7 @@
             if (!submissions[dateKey][tKey]) submissions[dateKey][tKey] = {};
             submissions[dateKey][tKey][slot] = 'pending';
             
-            syncCloudData();
+            syncCloudData(`取消派更 (${users[tKey]?.name || tKey} · ${dateKey})`);
             openDispatchModal(dateKey);
         }
 
@@ -1955,7 +2973,7 @@
             if (confirm(`確定代導師 ${users[tKey] ? users[tKey].name : tKey} 取消 ${dateKey} ${slot} 的報更紀錄？`)) {
                 if (submissions[dateKey] && submissions[dateKey][tKey]) {
                     delete submissions[dateKey][tKey][slot];
-                    syncCloudData();
+                    syncCloudData(`代導師取消報更 (${users[tKey]?.name || tKey} · ${dateKey})`);
                     openDispatchModal(dateKey);
                 }
             }
@@ -1977,7 +2995,7 @@
             if (!submissions[targetDispatchDate][tKey]) submissions[targetDispatchDate][tKey] = {};
             
             submissions[targetDispatchDate][tKey][slotKey] = 'approved';
-            syncCloudData();
+            syncCloudData(`指派特別更 (${users[tKey]?.name || tKey} · ${targetDispatchDate})`);
 
             document.getElementById('specialShiftStart').value = '';
             document.getElementById('specialShiftEnd').value = '';
@@ -1990,7 +3008,7 @@
             if (confirm('確定要移除此特別更嗎？')) {
                 if (submissions[dateKey] && submissions[dateKey][tKey]) {
                     delete submissions[dateKey][tKey][sKey];
-                    syncCloudData();
+                    syncCloudData(`移除特別更 (${users[tKey]?.name || tKey} · ${dateKey})`);
                     openDispatchModal(dateKey);
                 }
             }
@@ -2010,7 +3028,7 @@
                     });
                 });
             });
-            syncCloudData(); renderWeeklyMatrix(); alert("已全部批核！");
+            syncCloudData('全月一鍵批核'); renderWeeklyMatrix(); alert("已全部批核！");
         }
         function batchRejectAll() {
             Object.keys(submissions).forEach(d => {
@@ -2018,14 +3036,14 @@
                     Object.keys(submissions[d][t]).forEach(s => { if (submissions[d][t][s] === 'pending') delete submissions[d][t][s]; });
                 });
             });
-            syncCloudData(); renderWeeklyMatrix(); alert("已全部拒絕！");
+            syncCloudData('全月一鍵拒絕待審報更'); renderWeeklyMatrix(); alert("已全部拒絕！");
         }
         function approveSelectedTutorMonth() {
             const tKey = document.getElementById('quickTutorSelect').value;
             Object.keys(submissions).forEach(d => {
                 if (submissions[d][tKey]) Object.keys(submissions[d][tKey]).forEach(s => submissions[d][tKey][s] = 'approved');
             });
-            syncCloudData(); renderWeeklyMatrix(); alert("已核准該導師全月更次！");
+            syncCloudData(`核准導師全月更次 (${users[tKey]?.name || tKey})`); renderWeeklyMatrix(); alert("已核准該導師全月更次！");
         }
 
         function openWhatsAppModal() { initTutorSelect(); renderVisualCalendarExport(); document.getElementById('whatsappModal').classList.remove('hidden'); }
@@ -2143,7 +3161,7 @@
                 else if (dow === 3) customSlots[dateKey] = ['15:00-20:00', '16:00-20:00'];
                 else customSlots[dateKey] = ['16:00-20:00'];
             }
-            syncCloudData(); 
+            syncCloudData(`切換開放日期 (${dateKey})`); 
             renderAdminDaysConfig(); 
         }
         
@@ -2175,7 +3193,7 @@
             }
             customSlots[targetSlotDate] = selected;
             daysConfig[targetSlotDate] = true;
-            syncCloudData(); 
+            syncCloudData(`設定日期時段 (${targetSlotDate})`); 
             closeCheckboxSlotModal(); 
             renderAdminDaysConfig();
             alert('時段設定已儲存，該日已自動設為開放！');
@@ -2531,7 +3549,7 @@
             document.getElementById('adjTutorSelect').disabled = false;
             document.getElementById('adjSubmitBtn').innerText = '儲存薪金調整紀錄';
 
-            syncCloudData();
+            syncCloudData(`${editAdjId ? '編輯' : '新增'}薪金調整 (${t.name})`);
             renderTutorManagement();
             renderSalaryTab();
             onAdjustmentTutorChange();
@@ -2545,7 +3563,7 @@
             if (!confirm(`確定要刪除 ${t.name} 的這筆薪金調整紀錄嗎？`)) return;
 
             t.salaryHistory = t.salaryHistory.filter(item => item.id !== adjId);
-            syncCloudData();
+            syncCloudData(`刪除薪金調整紀錄 (${t.name})`);
             renderTutorManagement();
             renderSalaryTab();
             if (!document.getElementById('salaryAdjustmentModal').classList.contains('hidden')) {
@@ -2607,7 +3625,7 @@
                 users[u] = { name, subjects, role: 'tutor', pass, phone, hourlyRate, specialRate, status: 'active', salaryHistory: [] };
             }
 
-            syncCloudData();
+            syncCloudData(`${editKey ? '編輯' : '新增'}導師帳號 (${name})`);
             closeTutorModal();
             renderTutorManagement();
             initTutorSelect();
@@ -2621,7 +3639,7 @@
 
             if (confirm(`確定要${actionText}導師 ${users[u].name} 的帳號嗎？`)) {
                 users[u].status = newStatus;
-                syncCloudData();
+                syncCloudData(`${actionText}導師帳號 (${users[u].name})`);
                 renderTutorManagement();
                 initTutorSelect();
                 alert(`已成功${actionText}導師帳號！`);
@@ -2630,8 +3648,9 @@
 
         function deleteTutor(u) {
             if (confirm(`⚠️ 警告：徹底刪除會移除 ${users[u].name} 的帳號。確定要刪除嗎？`)) {
+                const delName = users[u].name;
                 delete users[u];
-                syncCloudData();
+                syncCloudData(`刪除導師帳號 (${delName})`);
                 renderTutorManagement();
                 initTutorSelect();
                 alert("已成功刪除該導師戶口。");
