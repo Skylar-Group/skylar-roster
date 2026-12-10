@@ -535,13 +535,13 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-7 gap-3 text-center text-xs font-bold text-slate-600 uppercase">
+                    <div class="py-2 bg-slate-100 rounded-lg text-red-500">日 (Sun)</div>
                     <div class="py-2 bg-slate-100 rounded-lg">一 (Mon)</div>
                     <div class="py-2 bg-slate-100 rounded-lg">二 (Tue)</div>
                     <div class="py-2 bg-indigo-100 text-indigo-800 rounded-lg font-black">三 (Wed)</div>
                     <div class="py-2 bg-slate-100 rounded-lg">四 (Thu)</div>
                     <div class="py-2 bg-slate-100 rounded-lg">五 (Fri)</div>
                     <div class="py-2 bg-slate-100 rounded-lg text-indigo-600">六 (Sat)</div>
-                    <div class="py-2 bg-slate-100 rounded-lg text-red-500">日 (Sun)</div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-7 gap-3" id="adminDaysToggleGrid"></div>
             </div>
@@ -698,8 +698,8 @@
                     <h2 class="text-xl font-black text-slate-800 text-center mb-1" id="visualExportTitle">Skylar Learning Center - 全月導師更表</h2>
                     <p class="text-xs text-slate-500 text-center mb-4" id="visualExportSubtitle"></p>
                     <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold uppercase mb-2">
-                        <div class="py-1.5 bg-slate-100 rounded">一</div><div class="py-1.5 bg-slate-100 rounded">二</div><div class="py-1.5 bg-indigo-100 rounded">三</div>
-                        <div class="py-1.5 bg-slate-100 rounded">四</div><div class="py-1.5 bg-slate-100 rounded">五</div><div class="py-1.5 bg-indigo-50 rounded">六</div><div class="py-1.5 bg-rose-50 rounded">日</div>
+                        <div class="py-1.5 bg-rose-50 rounded text-red-500">日</div><div class="py-1.5 bg-slate-100 rounded">一</div><div class="py-1.5 bg-slate-100 rounded">二</div>
+                        <div class="py-1.5 bg-indigo-100 rounded text-indigo-800">三</div><div class="py-1.5 bg-slate-100 rounded">四</div><div class="py-1.5 bg-slate-100 rounded">五</div><div class="py-1.5 bg-indigo-50 rounded text-indigo-600">六</div>
                     </div>
                     <div id="visualExportGrid" class="grid grid-cols-7 gap-2"></div>
                 </div>
@@ -3239,7 +3239,7 @@
             const grid = document.getElementById('visualExportGrid');
             if (!grid) return;
             grid.innerHTML = '';
-            let blankCount = (new Date(currentYear, currentMonth, 1).getDay() || 7) - 1;
+            let blankCount = new Date(currentYear, currentMonth, 1).getDay();
             let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
             for (let i = 0; i < blankCount; i++) grid.appendChild(document.createElement('div'));
@@ -3304,7 +3304,7 @@
             const grid = document.getElementById('adminDaysToggleGrid');
             if (!grid) return;
             grid.innerHTML = '';
-            let blankCount = (new Date(currentYear, currentMonth, 1).getDay() || 7) - 1;
+            let blankCount = new Date(currentYear, currentMonth, 1).getDay();
             let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
             for (let i = 0; i < blankCount; i++) grid.appendChild(document.createElement('div'));
